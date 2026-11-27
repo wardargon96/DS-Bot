@@ -1471,6 +1471,15 @@ body[data-ds-dark-theme] .bt-select{color-scheme:dark}
 .bt-seg[data-layout=stack] button{overflow-wrap:anywhere}
 @keyframes bt-rise{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
+/* The capabilities dialog body: a compact list of switches. The frame itself is the
+   canonical Dialog (bt-ui-dialog), so nothing here draws a layer of its own. */
+.bt-config-body{flex:1;min-height:0;overflow-y:auto;padding:8px 8px 12px;scrollbar-width:thin;display:flex;flex-direction:column}
+.bt-config-body>.bt-set-row+.bt-set-row{border-top:.5px solid var(--bt-line)}
+.bt-config-body>.bt-note{margin:8px 12px}
+.bt-config-capabilities{gap:16px}
+.bt-config-group{display:flex;flex-direction:column}
+.bt-config-group-title{margin:0;padding:10px 12px 2px;font-size:12px;line-height:18px;font-weight:600;color:var(--bt-ink-2)}
+
 /* Memory dialog: a summary of every entry, the entries behind the menu, "Ask or update" below. */
 .bt-mem-row{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 8px 0 10px;border:.5px solid var(--bt-line-2);border-radius:10px;background:var(--bt-card);color:var(--bt-ink);font:inherit;font-size:13px;cursor:pointer;box-sizing:border-box;transition:background-color .12s ease}
 .bt-mem-row:hover{background:var(--bt-hover)}

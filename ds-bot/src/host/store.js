@@ -5,7 +5,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { copyFile, mkdir, open as openFile, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { LEGACY_THEMES, MAX_EXCHANGES, ROOM_MODES, SECTION_COLORS, SECTION_NAME_MAX, TEXT_KEPT } from './constants.js'
+import { LEGACY_THEMES, MAX_EXCHANGES, MEMORY_INJECTION_KEYS, ROOM_MODES, SECTION_COLORS, SECTION_NAME_MAX, TEXT_KEPT } from './constants.js'
+import { memoryInjectionOf } from './memory.js'
 import { replaceFile, syncDir, syncDirRequired } from './files.js'
 import { homeLock } from './home-lock.js'
 import { currentColor, headOf, normalize, unquote } from './text.js'
@@ -709,6 +710,21 @@ export function install(rt) {
       if (bot.codeMode !== undefined && !['off', 'hybrid', 'script', 'code-only'].includes(bot.codeMode)) {
         delete bot.codeMode
         migrated = true
+      }
+      // Memory injection keeps only the four current switches, folding the six old ones
+      // into `system`; anything else falls back to all on, the state of a Bot saved
+      // before the switches existed.
+      if (bot.memoryInjection !== undefined) {
+        const clean = bot.memoryInjection === null || typeof bot.memoryInjection !== 'object' || Array.isArray(bot.memoryInjection)
+          ? undefined
+          : memoryInjectionOf(bot)
+        if (clean === undefined || MEMORY_INJECTION_KEYS.every(key => clean[key])) {
+          delete bot.memoryInjection
+          migrated = true
+        } else if (JSON.stringify(clean) !== JSON.stringify(bot.memoryInjection)) {
+          bot.memoryInjection = clean
+          migrated = true
+        }
       }
       // LEGACY: Bots saved with a lab ran on that lab's default model; the model they
       // last ran on becomes their own, so dropping the lab changes nothing for them.

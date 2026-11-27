@@ -206,6 +206,9 @@ export function teamActions({ call, after, partFor, roster, ui, live, cards, hel
     claimReleaseNotes: version => after(call('release-notes-claim', { version })),
     openMemory: (id) => { ui.set(state => ({ ...state, memory: id, menu: null, palette: null })) },
     closeMemory: () => { ui.set(state => (state.memory ? { ...state, memory: null } : state)) },
+    // The per-Bot capabilities dialog, opened by id.
+    openBotCapabilities: (id) => { if (id) ui.set(state => ({ ...state, capabilities: id, menu: null, palette: null, newChat: null })) },
+    closeBotCapabilities: () => { ui.set(state => (state.capabilities ? { ...state, capabilities: null } : state)) },
     openConnectors: () => { ui.set(state => ({ ...state, ...clearShortcutsPatch(state), settings: { page: 'connectors', id: null }, menu: null, palette: null, newChat: null })) },
     hasPlugins: () => true,
     openPlugins: (focus = null) => openSettings('plugins', focus),
@@ -381,6 +384,8 @@ export function teamActions({ call, after, partFor, roster, ui, live, cards, hel
     deleteAvatar: id => call('avatar-delete', { id }),
     createRoom: (members, options = {}) => after(call('create-room', { members, ...options })),
     updateBot: (id, patch) => after(call('update-bot', { id, ...patch })),
+    // Start a fresh part for the Bot's own chat, from its details panel.
+    switchPartNow: id => after(call('switch-part', { id })),
     // Give up one wait the Bot has on a hand-off that will not come back.
     abandonWork: id => after(call('abandon-work', { id })),
     resumeWork: id => after(call('resume-work', { id })),
