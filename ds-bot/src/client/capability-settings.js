@@ -1,7 +1,8 @@
 import { createElement as h, Fragment, useEffect, useRef, useState } from 'react'
-import { PlusIcon } from './icons.js'
+import { CloseIcon, PlusIcon } from './icons.js'
 import { t } from './i18n.js'
 import { Segmented } from './motion.js'
+import { useEscape, useModalFocusTrap } from './overlay-hooks.js'
 import { SelectMenu } from './select-menu.js'
 
 const blank = () => ({ name: '', kind: 'mcp', description: '', transport: 'stdio', command: '', argsText: '', envText: '{}', url: '', headersText: '{}', content: '', items: [] })
@@ -175,7 +176,11 @@ export function CapabilitiesPage({ roster, actions, run }) {
         }))))
 }
 
-export function BotCapabilitiesCard({ bot, roster, actions, run, Card, disabled = false }) {
+const capabilityItems = roster => [...(roster.capabilities ?? [])].sort((a, b) => Number(b.kind === 'pack') - Number(a.kind === 'pack') || a.name.localeCompare(b.name))
+
+// The per-Bot switches: always on, in catalog, or off, with the packs that carry
+// each capability and the status of one that needs approval.
+export function BotCapabilitySwitches({ bot, roster, actions, run, disabled = false }) {
   const pending = useRef(new Map())
   const [, redraw] = useState(0)
   const refresh = () => redraw(value => value + 1)
@@ -205,15 +210,15 @@ export function BotCapabilitiesCard({ bot, roster, actions, run, Card, disabled 
     }
     void run(save())
   }
-  const items = [...(roster.capabilities ?? [])].sort((a, b) => Number(b.kind === 'pack') - Number(a.kind === 'pack') || a.name.localeCompare(b.name))
+  const items = capabilityItems(roster)
   const builtinNames = new Set(items.filter(item => item.builtin).map(item => item.name))
   const attached = new Set(bot.capabilities ?? [])
   const catalog = new Set(bot.packs ?? [])
   const savedMode = name => attached.has(name) ? 'always' : catalog.has(name) ? 'catalog' : 'off'
   const modeOf = name => pending.current.get(name)?.desired ?? savedMode(name)
   const statuses = roster.capabilityStatuses?.[bot.id] ?? {}
-  if (items.length === 0) return null
-  return h(Card, { title: t('Capabilities') },
+  if (items.length === 0) return h('div', { className: 'bt-note' }, t('No capabilities saved'))
+  return h(Fragment, null,
     h('div', { className: 'bt-set-row' }, h('span', { className: 'bt-set-hint bt-capability-hint' }, t('In catalog: the Bot loads this only when it needs it.'))),
     items.map(item => {
       const saved = savedMode(item.name)
@@ -230,11 +235,59 @@ export function BotCapabilitiesCard({ bot, roster, actions, run, Card, disabled 
           h('span', { className: 'bt-bs-label' }, item.name),
           sources.map(pack => h('span', { key: pack.name, className: 'bt-set-hint bt-capability-hint' }, mode === 'off' ? `${t('Off')} · ` : null,
             modeOf(pack.name) === 'always' ? t('Always on via {name}', { name: pack.name }) : t('In catalog via {name}', { name: pack.name }))),
-          needsApproval ? h('span', { className: 'bt-set-hint bt-capability-hint' }, t('Needs approval'), ' · ', t('Allow it in Shared capabilities.')) : null,
+          needsApproval ? h('span', { className: 'bt-set-hint bt-capability-hint' }, t('Needs approval')) : null,
           hint ? h('span', { className: 'bt-set-hint' }, hint) : null),
         h(Segmented, { label: item.name, value: mode }, options.map(([value, label]) => h('button', {
           key: value, type: 'button', 'aria-pressed': mode === value, disabled,
           onClick: () => choose(item.name, saved, value),
         }, t(label)))))
     }))
+}
+
+const onCount = (bot, items) => {
+  const attached = new Set(bot.capabilities ?? [])
+  const catalog = new Set(bot.packs ?? [])
+  return items.filter(item => attached.has(item.name) || catalog.has(item.name)).length
+}
+
+// The settings card is a summary; the switches are in the dialog it opens.
+export function BotCapabilitiesCard({ bot, roster, actions, Card }) {
+  const items = capabilityItems(roster)
+  if (items.length === 0) return null
+  const on = onCount(bot, items)
+  return h(Card, { title: t('Capabilities') },
+    h('div', { className: 'bt-set-row bt-bs-row' },
+      h('span', { className: 'bt-set-copy' },
+        h('span', { className: 'bt-bs-label' }, t('{on} of {count} on', { on, count: items.length })),
+        h('span', { className: 'bt-set-hint' }, t('Always on, in catalog, or off, for each capability.'))),
+      h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: () => actions.openBotCapabilities(bot.id) }, t('Configure capabilities'))))
+}
+
+// Only what this Bot does with each capability. Shared capability management (the
+// list, Add, Edit and Allow) stays on the Settings page.
+export function CapabilitiesDialog({ bot, roster, actions, leaving = false }) {
+  const [error, setError] = useState('')
+  const dialog = useRef(null)
+  const close = () => actions.closeBotCapabilities()
+  useEscape(close, !leaving)
+  useModalFocusTrap(dialog, !leaving)
+  const run = task => Promise.resolve(task).then(() => { setError(''); return true }, (failure) => {
+    setError(failure?.message ?? String(failure))
+    return false
+  })
+  const items = capabilityItems(roster)
+  const on = onCount(bot, items)
+  return h('div', { className: 'bt-config-layer', 'data-leaving': leaving || undefined },
+    h('div', { className: 'bt-scrim', onMouseDown: close }),
+    h('div', { ref: dialog, className: 'bt-config', role: 'dialog', 'aria-modal': true, 'aria-label': t('Capabilities'), tabIndex: -1 },
+      h('div', { className: 'bt-config-head' },
+        h('h2', null, t('Capabilities')),
+        h('span', { className: 'bt-config-status' }, t('{on} of {count} on', { on, count: items.length })),
+        h('span', { className: 'bt-config-gap' }),
+        h('button', { type: 'button', className: 'bt-icon-btn', 'aria-label': t('Close'), onClick: close }, h(CloseIcon))),
+      h('div', { className: 'bt-config-body bt-config-capabilities' },
+        error ? h('div', { className: 'bt-note bt-danger', role: 'alert' }, error) : null,
+        h('div', { className: 'bt-config-group' },
+          h('h3', { className: 'bt-config-group-title' }, t('For {name}', { name: bot.name })),
+          h(BotCapabilitySwitches, { bot, roster, actions, run })))))
 }

@@ -3582,3 +3582,146 @@ test('backfill still reads archived parts when the current group Session is gone
   assert.deepEqual(JSON.parse(read('reviewed.json')), { 'group:r1': 80 })
   assert.deepEqual(warnings.filter(line => line.includes('left its log')), [])
 })
+
+// ---------------------------------------------------------------------------
+// The memory switches. A switch that is missing is on, so a Bot saved before the
+// switches existed reads and keeps memory exactly as before.
+
+test('with every memory switch missing, the prompt, snapshot, review, update, recall and tools all work', async (t) => {
+  const { ctx, tool, call, section, read, requests, stop } = start({ replies: [JSON.stringify({ changes: [] })], config: { memoryReviewDelayMs: 0 } })
+  t.after(() => stop())
+  const prompt = section('b2')
+  assert.match(prompt, /^# Your memory/)
+  assert.match(prompt, /After each of your turns, a memory review reads the new messages/)
+  const own = textOf(await ownMemoryOf(ctx, 'b2'))
+  assert.match(own, /^## Your memory \(MEMORY\.md\)/)
+  assert.match(own, /## Team memory, shared by every Bot/)
+  // The tools are on.
+  assert.match(await tool('bot_remember', { text: 'Likes tea' }, 'b2'), /^Saved to your memory/)
+  assert.match(await tool('bot_recall', { query: 'tea' }, 'b2'), /Likes tea/)
+  // The update message is on.
+  const snap = await ownMemoryOf(ctx, 'b2')
+  assert.equal(await updateOf(ctx, 'b2', [snap]), undefined)
+  await settle()
+  await tool('bot_remember', { text: 'Ships on Friday', scope: 'team', always: true }, 'm1')
+  assert.match(textOf(await updateOf(ctx, 'b2', [snap])), /^## Memory update/)
+  // The automatic recall is on.
+  await tool('bot_remember', { text: '发版前先跑真机检查', topic: 'release' }, 'b2')
+  assert.match(textOf(await recallOf(ctx, 'b2', '这次发版前要做什么检查')), /发版前先跑真机检查/)
+  // The review is on: an idle turn reaches the model.
+  requests.length = 0
+  ctx.emit('agent/status', { agent: { id: 'b2' }, status: 'idle' })
+  await reviewed(call)
+  assert.equal(requests.length, 1)
+  assert.match(read('bots', 'b2', 'MEMORY.md'), /Likes tea/)
+})
+
+test('the system switch stops review, tidy, update, recall, the group snapshot and the tools', async (t) => {
+  const { rt, ctx, tool, call, section, read, requests, stop } = start({ replies: [JSON.stringify({ changes: [] })], config: { memoryReviewDelayMs: 0 } })
+  t.after(() => stop())
+  await tool('bot_remember', { text: '发版前先跑真机检查', topic: 'release' }, 'b2')
+  await call('update-bot', { id: 'b2', memoryInjection: { system: false } })
+  const prompt = section('b2')
+  // The content switches still apply: the rules heading stays, and so does the snapshot.
+  assert.match(prompt, /^# Your memory/)
+  const own = textOf(await ownMemoryOf(ctx, 'b2'))
+  assert.match(own, /## Your memory \(MEMORY\.md\)/)
+  assert.match(own, /## Team memory, shared by every Bot/)
+  // The review rule changes to the one that leaves saving to the Bot.
+  assert.doesNotMatch(prompt, /After each of your turns, a memory review/)
+  assert.match(prompt, /Call bot_remember when the user states a lasting preference/)
+  // The update message and the automatic recall are gone.
+  assert.equal(await updateOf(ctx, 'b2'), undefined)
+  await settle()
+  await tool('bot_remember', { text: 'Ships on Friday', scope: 'team', always: true }, 'm1')
+  assert.equal(await updateOf(ctx, 'b2'), undefined)
+  assert.equal(await recallOf(ctx, 'b2', '这次发版前要做什么检查'), undefined)
+  // The three tools are hidden and refuse a direct call.
+  for (const name of ['bot_remember', 'bot_forget', 'bot_recall']) {
+    const definition = rt.teamTools.find(item => item.name === name)
+    assert.equal(definition.enabledFor({ session: { id: 'b2' } }), false, name)
+    assert.equal(definition.enabledFor({ session: { id: 'b3' } }), true, name)
+  }
+  await assert.rejects(tool('bot_remember', { text: 'Likes tea' }, 'b2'), /Memory tools are turned off for this Bot\./)
+  await assert.rejects(tool('bot_forget', { entry: 'anything' }, 'b2'), /Memory tools are turned off for this Bot\./)
+  assert.equal(await tool('bot_recall', { query: 'tea' }, 'b2'), 'Memory tools are turned off for this Bot.')
+  // No review runs for an idle turn, and the saved memory stays on disk.
+  requests.length = 0
+  ctx.emit('agent/status', { agent: { id: 'b2' }, status: 'idle' })
+  await settle()
+  await settle()
+  assert.equal(requests.length, 0)
+  assert.equal((await call('state', {})).value.memoryReviews, 0)
+  assert.match(read('bots', 'b2', 'release.md'), /发版前先跑真机检查/)
+})
+
+test('the system switch also keeps the tidy from running, and turning it back on runs it', async (t) => {
+  const { rt, tool, call, requests, stop, home } = start({ replies: [JSON.stringify({ changes: [] })] })
+  t.after(() => stop())
+  for (let i = 1; i <= 8; i += 1) await tool('bot_remember', { text: `Fact number ${i}` }, 'b2')
+  await call('update-bot', { id: 'b2', memoryInjection: { system: false } })
+  requests.length = 0
+  await rt.tidyMemoryNow('bot:b2')
+  await settle()
+  assert.equal(requests.length, 0)
+  assert.equal(existsSync(join(home, 'memory', 'bots', 'b2', 'tidied.json')), false)
+  // The content switches are untouched: the tidy runs once the system is on again.
+  await call('update-bot', { id: 'b2', memoryInjection: { system: true } })
+  await rt.tidyMemoryNow('bot:b2')
+  assert.equal(requests.length, 1)
+})
+
+test('the rules, own and team switches hide only their part of the prompt', async (t) => {
+  const { ctx, call, section, stop } = start()
+  t.after(() => stop())
+  await call('update-bot', { id: 'b2', memoryInjection: { rules: false } })
+  assert.equal(section('b2'), '')
+  assert.match(textOf(await ownMemoryOf(ctx, 'b2')), /## Your memory \(MEMORY\.md\)/)
+  await call('update-bot', { id: 'b3', memoryInjection: { own: false } })
+  const noOwn = textOf(await ownMemoryOf(ctx, 'b3'))
+  assert.doesNotMatch(noOwn, /## Your memory \(MEMORY\.md\)/)
+  assert.match(noOwn, /## Team memory, shared by every Bot/)
+  await call('update-bot', { id: 'b4', memoryInjection: { team: false } })
+  const noTeam = textOf(await ownMemoryOf(ctx, 'b4'))
+  assert.match(noTeam, /## Your memory \(MEMORY\.md\)/)
+  assert.doesNotMatch(noTeam, /## Team memory, shared by every Bot/)
+  // With all three off there is no memory section at all.
+  await call('update-bot', { id: 'm1', memoryInjection: { rules: false, own: false, team: false } })
+  assert.equal(section('m1'), '')
+  assert.equal(await ownMemoryOf(ctx, 'm1'), undefined)
+})
+
+test('a Bot saved with the old nine switches loads as four, and any old off switch turns the system off', async (t) => {
+  const home = mkdtempSync(join(tmpdir(), 'ds-bot-memory-'))
+  const team = structuredClone(TEAM)
+  team.bots.b2.memoryInjection = { rules: true, own: true, team: true, group: true, review: true, tidy: true, update: true, recall: true, tools: true }
+  team.bots.b3.memoryInjection = { rules: true, own: true, team: true, group: true, review: false, tidy: true, update: true, recall: true, tools: true }
+  writeFileSync(join(home, 'state.json'), JSON.stringify(team))
+  const { rt, tool, call, section, stop } = start({ home, replies: [JSON.stringify({ changes: [] })], config: { memoryReviewDelayMs: 0 } })
+  t.after(() => stop())
+  await call('state', {})
+  // All old switches on or missing is the system on; the field is dropped again.
+  assert.equal(rt.botOf('b2').memoryInjection, undefined)
+  assert.match(section('b2'), /After each of your turns, a memory review reads the new messages/)
+  assert.match(await tool('bot_remember', { text: 'Likes tea' }, 'b2'), /^Saved to your memory/)
+  // One old switch off keeps the system off, in the four current keys.
+  assert.deepEqual(rt.botOf('b3').memoryInjection, { rules: true, own: true, team: true, system: false })
+  assert.doesNotMatch(section('b3'), /After each of your turns, a memory review/)
+  await assert.rejects(tool('bot_remember', { text: 'Likes tea' }, 'b3'), /Memory tools are turned off for this Bot\./)
+  const saved = JSON.parse(readFileSync(join(home, 'state.json'), 'utf8')).bots
+  assert.equal(saved.b2.memoryInjection, undefined)
+  assert.deepEqual(saved.b3.memoryInjection, { rules: true, own: true, team: true, system: false })
+})
+
+test('the system switch is the group memory snapshot, and the group review rule follows its keeper', async (t) => {
+  const { ctx, call, stop } = start()
+  t.after(() => stop())
+  const shown = await groupMemoryOf(ctx, 'g3')
+  assert.match(textOf(shown), /^## Group memory, shared by the members of this group chat\n/)
+  assert.match(textOf(shown), /The memory review after each turn here keeps in it/)
+  // b3 keeps the group (it is its admin), so its switch decides both.
+  await call('update-bot', { id: 'b3', memoryInjection: { system: false } })
+  assert.equal(await groupMemoryOf(ctx, 'g3'), undefined)
+  await call('update-bot', { id: 'b3', memoryInjection: { system: true } })
+  assert.match(textOf(await groupMemoryOf(ctx, 'g3')), /The memory review after each turn here keeps in it/)
+})

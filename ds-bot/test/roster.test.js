@@ -2107,3 +2107,52 @@ test('missing-Session recovery commits replacement ownership before rebinding si
   assert.equal(migratedNotes.length, 1)
   assert.match(migratedNotes[0].bodyPreview, /Survive any crash boundary\./)
 })
+
+test('memory injection takes only known boolean switches, folds the old nine into system, and all on is not written', async (t) => {
+  const { call, stop, home } = start({ version: 1, mainBotIds: ['chief'], bots: { chief: { id: 'chief', sessionId: 'chief', name: 'Chief' } } })
+  t.after(stop)
+  const saved = () => JSON.parse(readFileSync(join(home, 'state.json'), 'utf8')).bots.chief.memoryInjection
+  const allOn = { rules: true, own: true, team: true, system: true }
+  // Every switch on is the state of a Bot saved before the switches existed.
+  assert.equal((await call('update-bot', { id: 'chief', memoryInjection: allOn })).ok, true)
+  assert.equal(saved(), undefined)
+  // One off is kept, and the keys left out read as on.
+  assert.equal((await call('update-bot', { id: 'chief', memoryInjection: { system: false } })).ok, true)
+  assert.deepEqual(saved(), { ...allOn, system: false })
+  // The old nine switches are still accepted: all on is the system on, and drops.
+  const legacyOn = { rules: true, own: true, team: true, group: true, review: true, tidy: true, update: true, recall: true, tools: true }
+  assert.equal((await call('update-bot', { id: 'chief', memoryInjection: legacyOn })).ok, true)
+  assert.equal(saved(), undefined)
+  // Any old switch off turns the system off.
+  assert.equal((await call('update-bot', { id: 'chief', memoryInjection: { ...legacyOn, tidy: false } })).ok, true)
+  assert.deepEqual(saved(), { rules: true, own: true, team: true, system: false })
+  // The content switches keep their own values through a legacy request.
+  assert.equal((await call('update-bot', { id: 'chief', memoryInjection: { ...legacyOn, rules: false } })).ok, true)
+  assert.deepEqual(saved(), { rules: false, own: true, team: true, system: true })
+  // An unknown key, a non-boolean value and something that is not an object are refused.
+  for (const bad of [null, [], 'on', { unknown: true }, { system: 'false' }, { system: 0 }, { system: null }, { review: 'false' }, { review: null }]) {
+    const result = await call('update-bot', { id: 'chief', memoryInjection: bad })
+    assert.equal(result.ok, false, JSON.stringify(bad))
+    assert.deepEqual(saved(), { rules: false, own: true, team: true, system: true }, JSON.stringify(bad))
+  }
+  // Turning every switch back on drops the field again.
+  assert.equal((await call('update-bot', { id: 'chief', memoryInjection: allOn })).ok, true)
+  assert.equal(saved(), undefined)
+})
+
+test('a Bot saved with the old nine switches loads as four, and all on drops the field', async (t) => {
+  const allOn = { rules: true, own: true, team: true, group: true, review: true, tidy: true, update: true, recall: true, tools: true }
+  const { call, stop, home } = start({
+    version: 1,
+    mainBotIds: ['chief'],
+    bots: {
+      chief: { id: 'chief', sessionId: 'chief', name: 'Chief', memoryInjection: { ...allOn, review: false } },
+      mate: { id: 'mate', sessionId: 'mate', name: 'Mate', memoryInjection: allOn },
+    },
+  })
+  t.after(stop)
+  await call('state', {})
+  const bots = JSON.parse(readFileSync(join(home, 'state.json'), 'utf8')).bots
+  assert.deepEqual(bots.chief.memoryInjection, { rules: true, own: true, team: true, system: false })
+  assert.equal(bots.mate.memoryInjection, undefined)
+})

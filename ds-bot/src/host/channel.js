@@ -951,6 +951,14 @@ export function install(rt) {
           }
           return ok(values)
         }
+        // The user's own part switch for one Bot: only its own chat moves, and a
+        // part that is replying is skipped so its turn is never cut short.
+        case 'switch-part': {
+          await rt.load()
+          const bot = rt.botOf(String(body.id ?? ''))
+          if (bot === undefined) return fail('Unknown Bot', 'bot/not-found')
+          return ok(await rt.switchPartNow(bot.id))
+        }
         case 'usage':
           await rt.load()
           return ok(await rt.usageView({ timeZone: typeof body.timeZone === 'string' ? body.timeZone.slice(0, 64) : undefined }))

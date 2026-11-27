@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { agentAvatar } from '../client/agent-routes.js'
 import { cleanAvatarImage } from './avatar.js'
-import { ROOM_MAX_MEMBERS, ROOM_MODES, ROOM_NAME_MAX, ROOM_NOTICE_MAX, ROOM_TODO_MAX, ROOM_TODO_TEXT_MAX, ROLE_MAX, SECTION_COLORS, SECTION_NAME_MAX } from './constants.js'
+import { LEGACY_MEMORY_INJECTION_KEYS, MEMORY_INJECTION_KEYS, ROOM_MAX_MEMBERS, ROOM_MODES, ROOM_NAME_MAX, ROOM_NOTICE_MAX, ROOM_TODO_MAX, ROOM_TODO_TEXT_MAX, ROLE_MAX, SECTION_COLORS, SECTION_NAME_MAX } from './constants.js'
+import { memoryInjectionOf } from './memory.js'
 import { currentColor, isColor, normalize, unquote } from './text.js'
 import { nameProblem } from '../shared/mentions.js'
 
@@ -19,6 +20,21 @@ const OWN_RULES = 'Where your instructions say otherwise, follow them.'
 const writeIn = language => `Write in ${language ?? 'the user\'s language if known; otherwise Chinese'}.`
 // The first Main Bot's greeting when the user wrote before it had a model that works.
 const AFTER_USER = 'You were just set up as the user\'s Main Bot. The user wrote to you before your model could answer; their message above has no answer yet. Answer it now, and say in one short sentence that you run their Bot team.'
+
+// The switches choose what a Bot's prompt carries and whether its memory system runs;
+// an unknown key or a non-boolean value is refused rather than written, so a bad request
+// never turns a switch off by accident. The old switches are still accepted and folded
+// into `system`, so a client that sends the whole saved object keeps working.
+function cleanMemoryInjection(input) {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('Memory injection must be an object')
+  }
+  for (const [key, value] of Object.entries(input)) {
+    if (!MEMORY_INJECTION_KEYS.includes(key) && !LEGACY_MEMORY_INJECTION_KEYS.includes(key)) throw new Error(`Unknown memory injection switch: ${key}`)
+    if (typeof value !== 'boolean') throw new Error(`Memory injection switch ${key} must be true or false`)
+  }
+  return memoryInjectionOf({ memoryInjection: input })
+}
 
 function cleanRoomAvatar(input) {
   if (input === undefined || input === null) return input
@@ -880,6 +896,7 @@ export function install(rt) {
       resolveSectionInput({ section: patch.section, sectionId: patch.sectionId }, { allowCreate: false })
     }
     const browserGrants = patch.browserGrants === undefined ? undefined : cleanBrowserGrants(patch.browserGrants)
+    const memoryInjection = patch.memoryInjection === undefined ? undefined : cleanMemoryInjection(patch.memoryInjection)
     // Checked first, so a folder, model or level that does not pass leaves the rest
     // unchanged too.
     const moving = patch.workDir !== undefined
@@ -1013,6 +1030,12 @@ export function install(rt) {
     if (browserGrants !== undefined) {
       if (browserGrants === null) delete bot.browserGrants
       else bot.browserGrants = browserGrants
+    }
+    if (memoryInjection !== undefined) {
+      // All on is the state of a Bot saved before the switches existed, so it is
+      // written by dropping the field rather than by keeping every true value.
+      if (MEMORY_INJECTION_KEYS.every(key => memoryInjection[key])) delete bot.memoryInjection
+      else bot.memoryInjection = memoryInjection
     }
     if (flag === true) bot.private = true
     else if (flag === false) delete bot.private

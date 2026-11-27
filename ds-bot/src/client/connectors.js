@@ -11,8 +11,8 @@ import { useDockHold } from './card-hold.js'
 import { heldCardKey } from './sources.js'
 import { CellEmpty } from './cell-empty.js'
 import { hostText, t } from './i18n.js'
-import { CheckIcon, ChevronDownIcon } from './icons.js'
-import { useEscape } from './overlay-hooks.js'
+import { CheckIcon, ChevronDownIcon, CloseIcon } from './icons.js'
+import { useEscape, useModalFocusTrap } from './overlay-hooks.js'
 import { ViewCard } from './widget-cell.js'
 import { lruSet } from './memo.js'
 import { clientFacts } from './diagnostics.js'
@@ -479,22 +479,70 @@ export function AddMenu({ actions, run, initialKind = null, onCancel = null, rea
           : h('button', { type: 'button', className: 'bt-soft bt-soft-sm', disabled: readOnly || !ready, onClick: () => { if (!readOnly) void run(kind === 'url' ? actions.connectorAdd({ name: name.trim(), url: url.trim(), ...(oauth ? { oauth: true } : {}) }) : actions.connectorAdd({ name: name.trim(), command: command.trim() }), reset) } }, t('Add')))))
 }
 
-// Bot details → Connectors: one switch per connected connector (default on).
-export function BotConnectors({ bot, roster, actions, run }) {
+// Bot details → Connectors: a summary row, and a dialog with one switch per
+// connected connector (default on). Rows are built once so the summary count and the
+// dialog always agree.
+const botConnectorRows = (roster) => {
   const data = roster?.connectors
   const list = (data?.connectors ?? []).filter(c => c.state === 'ready')
-  const mailOn = (data?.mail?.accounts ?? []).length > 0
-  if (list.length === 0 && !mailOn) return null
-  const rows = [...list, ...(mailOn ? [{ id: 'mail', name: t('Mailbox'), offFor: (data.mail?.offFor ?? []) }] : [])]
+  const accounts = data?.mail?.accounts ?? []
+  const hint = accounts.length > 1 ? t('{count} accounts', { count: accounts.length }) : accounts[0]?.address
+  return [...list.map(c => ({ ...c, hint: statusText(c) })), ...(accounts.length > 0 ? [{ id: 'mail', name: t('Mailbox'), offFor: data.mail?.offFor ?? [], hint }] : [])]
+}
+
+const connectorOnCount = (bot, rows) => rows.filter(row => !(row.offFor ?? []).includes(bot.id)).length
+
+const connectorMount = (bot, rows, actions, run) => rows.map((connector) => {
+  const off = (connector.offFor ?? []).includes(bot.id)
+  return h(SwitchRow, {
+    key: connector.id, label: connector.name, hint: connector.hint, on: !off,
+    onChange: (checked) => {
+      const next = checked ? (connector.offFor ?? []).filter(id => id !== bot.id) : [...(connector.offFor ?? []), bot.id]
+      void run(actions.connectorSet(connector.id, { offFor: next }))
+    },
+  })
+})
+
+export function BotConnectors({ bot, roster, actions }) {
+  const rows = botConnectorRows(roster)
+  if (rows.length === 0) return null
+  const on = connectorOnCount(bot, rows)
   return h('div', { className: 'bt-drawer-model' },
     h('div', { key: 't', className: 'bt-section-title' }, t('Connectors')),
-    rows.map((connector) => {
-      const off = (connector.offFor ?? []).includes(bot.id)
-      return h(SwitchRow, { key: connector.id, label: connector.name, on: !off, onChange: (checked) => {
-        const next = checked ? (connector.offFor ?? []).filter(id => id !== bot.id) : [...(connector.offFor ?? []), bot.id]
-        void run(actions.connectorSet(connector.id, { offFor: next }))
-      } })
-    }))
+    h('div', { className: 'bt-set-row bt-bs-row' },
+      h('span', { className: 'bt-set-copy' },
+        h('span', { className: 'bt-bs-label' }, t('{on} of {count} on', { on, count: rows.length })),
+        h('span', { className: 'bt-set-hint' }, t('Choose which connectors {name} can use.', { name: bot.name }))),
+      h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: () => actions.openBotConnectors(bot.id) }, t('Configure connectors'))))
+}
+
+export function ConnectorsDialog({ bot, roster, actions, leaving = false }) {
+  const [error, setError] = useState('')
+  const dialog = useRef(null)
+  const close = () => actions.closeBotConnectors()
+  useEscape(close, !leaving)
+  // The same focus trap the rest of the interface uses: focus moves in, Tab stays
+  // inside, and the button that opened the dialog gets the focus back.
+  useModalFocusTrap(dialog, !leaving)
+  const run = task => Promise.resolve(task).then(() => { setError(''); return true }, (failure) => {
+    setError(failure?.message ?? String(failure))
+    return false
+  })
+  const rows = botConnectorRows(roster)
+  const on = connectorOnCount(bot, rows)
+  return h('div', { className: 'bt-config-layer', 'data-leaving': leaving || undefined },
+    h('div', { className: 'bt-scrim', onMouseDown: close }),
+    h('div', { ref: dialog, className: 'bt-config', role: 'dialog', 'aria-modal': true, 'aria-label': t('Connectors'), tabIndex: -1 },
+      h('div', { className: 'bt-config-head' },
+        h('h2', null, t('Connectors')),
+        h('span', { className: 'bt-config-status' }, t('{on} of {count} on', { on, count: rows.length })),
+        h('span', { className: 'bt-config-gap' }),
+        h('button', { type: 'button', className: 'bt-icon-btn', 'aria-label': t('Close'), onClick: close }, h(CloseIcon))),
+      h('div', { className: 'bt-config-body' },
+        error ? h('div', { className: 'bt-note bt-danger', role: 'alert' }, hostText(error)) : null,
+        rows.length === 0
+          ? h('div', { className: 'bt-note' }, t('No connectors are connected yet.'))
+          : connectorMount(bot, rows, actions, run))))
 }
 
 // --- cards ---------------------------------------------------------------

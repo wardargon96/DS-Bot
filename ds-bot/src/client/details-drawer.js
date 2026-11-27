@@ -39,6 +39,43 @@ function PermissionRow({ bot, roster, actions, run }) {
     h(PermissionPicker, { catalog, saved: bot.permission ?? catalog.defaultPreset, repick: bot.permission === undefined, wide: true, onPick: permission => run(actions.updateBot(bot.id, { permission })) }))
 }
 
+// A fresh part for the Bot's own chat, from the details panel. A reply in progress
+// disables the button here, and the host leaves a busy part alone in any case.
+function PartSwitchRow({ bot, roster, actions, running }) {
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState(null)
+  if (!actions.switchPartNow || roster.readOnly) return null
+  const start = async () => {
+    setBusy(true)
+    setNotice(null)
+    try {
+      const result = await actions.switchPartNow(bot.id)
+      if ((result?.started?.length ?? 0) > 0) {
+        setNotice({ error: false, text: t('Started a new part.') })
+      } else {
+        const reasons = new Set((result?.skipped ?? []).map(item => item?.reason))
+        const text = reasons.has('busy') ? t('Wait for this turn to finish, then try again.')
+          : reasons.has('switching') ? t('A part change is already under way.')
+            : t('No conversation part could be started.')
+        setNotice({ error: true, text })
+      }
+    } catch (failure) {
+      setNotice({ error: true, text: failure?.message ?? String(failure) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return h('div', { className: 'bt-drawer-model' },
+    h('div', { className: 'bt-section-title' }, t('Conversation part')),
+    h('button', {
+      type: 'button', className: 'bt-send bt-soft-sm', disabled: busy || running,
+      title: running ? t('Wait for this turn to finish, then try again.') : undefined,
+      onClick: () => { void start() },
+    }, busy ? t('Starting a new part…') : t('Start a new part')),
+    h('div', { className: notice?.error ? 'bt-note bt-danger' : 'bt-note', role: notice?.error ? 'alert' : undefined },
+      notice?.text ?? t('The current part is archived; the new one starts from the handoff package. Unavailable while replying.')))
+}
+
 // The current part's turns, speed, cache hits and context, refreshed when a turn starts or ends.
 export function RunStats({ bot, part, running, actions }) {
   const scope = `${bot.id}:${part ?? ''}`
@@ -361,6 +398,7 @@ export function DetailsDrawer({ sessionId, startRenaming, startTab, hasStrip, ro
           h(ModelMenu, { bot, roster, actions, run, wide: true, inline: true }),
           modelOf(bot, roster) ? null : h('div', { className: 'bt-note' }, t('Pick a model and {name} can start.', { name: bot.name })),
         ),
+        h(PartSwitchRow, { key: 'part-switch', bot, roster, actions, running }),
         h(PermissionRow, { key: 'permission', bot, roster, actions, run }),
         h(BotConnectors, { key: 'connectors', bot, roster, actions, run }),
         h('div', { key: 'folder', className: 'bt-drawer-model' },

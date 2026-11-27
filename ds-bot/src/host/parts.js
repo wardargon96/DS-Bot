@@ -4791,6 +4791,35 @@ export function install(rt) {
     }
   }
 
+  // The user's own "start a new part" from the Bot's details. Only the Bot's own chat
+  // moves, never a group conversation, and a part that is replying is left alone: the
+  // turn finishes first and the button can be pressed again. A part already switching
+  // is skipped too, so a double press starts nothing twice.
+  async function switchPartNow(botId) {
+    const bot = rt.botOf(botId)
+    if (bot === undefined) return { started: [], skipped: [] }
+    const sessions = ownChatSessions(bot).filter(sessionId => rt.taskOwners?.get(sessionId)?.roomId === undefined)
+    if (readOnly()) return { started: [], skipped: sessions.map(sessionId => ({ sessionId, reason: 'read-only' })) }
+    const started = []
+    const skipped = []
+    for (const sessionId of sessions) {
+      if (switches.has(sessionId)) { skipped.push({ sessionId, reason: 'switching' }); continue }
+      let agent
+      try {
+        agent = await rt.resolveAgent(sessionId)
+      } catch (error) {
+        rt.warn('ds-bot: the part of %s for a manual switch could not be resolved: %s', bot.name, error)
+        skipped.push({ sessionId, reason: 'unavailable' })
+        continue
+      }
+      // A busy part keeps its turn: the user waits for it to end and tries again.
+      if (!isAgentIdle(agent)) { skipped.push({ sessionId, reason: 'busy' }); continue }
+      if (startSwitch(agent, { hard: true }) === false) { skipped.push({ sessionId, reason: 'unavailable' }); continue }
+      started.push(sessionId)
+    }
+    return { started, skipped }
+  }
+
   // A Bot's new run mode reaches all its conversations at once: each part that is idle
   // moves on now, and one that is running at its next step (agent/pre-step).
   async function followEngine(botId) {
@@ -6315,5 +6344,5 @@ export function install(rt) {
     }
   }
 
-  Object.assign(rt, { clock, partsOf, partsOfTask, partsOfThread, historyEntry, partLines, noteText, earlierPage, chatPage, agentPage, taskPage, displayItems, applySteps, followFolder, followEngine, heldBack, openTaskPart, forkForegroundPart, forgetSessionParts, recoverNewPart, recoverMissingSession, isSwitchingPart: id => switches.has(id), isCheckingContext: id => checking.has(id) || condensing.has(id), isCompactingPart: id => condensing.has(id), isMovingInboxMessage: id => id !== undefined && movingInboxMessages.has(id), applyBotPreset, noteDefaultPresetPending, sessionTokens: session => tokensOf(session), switchJobs: () => switches.values(), clearAutoSwitchChain, clearToolHistoryRecovery })
+  Object.assign(rt, { clock, partsOf, partsOfTask, partsOfThread, historyEntry, partLines, noteText, earlierPage, chatPage, agentPage, taskPage, displayItems, applySteps, followFolder, followEngine, switchPartNow, heldBack, openTaskPart, forkForegroundPart, forgetSessionParts, recoverNewPart, recoverMissingSession, isSwitchingPart: id => switches.has(id), isCheckingContext: id => checking.has(id) || condensing.has(id), isCompactingPart: id => condensing.has(id), isMovingInboxMessage: id => id !== undefined && movingInboxMessages.has(id), applyBotPreset, noteDefaultPresetPending, sessionTokens: session => tokensOf(session), switchJobs: () => switches.values(), clearAutoSwitchChain, clearToolHistoryRecovery })
 }

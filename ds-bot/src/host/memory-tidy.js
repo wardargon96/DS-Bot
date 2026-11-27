@@ -139,7 +139,7 @@ function parseTidy(text) {
 
 export function installTidy(rt, memory) {
   const { ctx, config, state } = rt
-  const { TEAM, ownScope, groupScope, keeperOf, scopeKey, dirOf, today, queued, recoverPending, writable, settled, loadScope, loadScopeAsync, searchEntries, searchEntriesAsync, publish, writeStep, removeStep, appendStep, truncateStep, writeText, botShot, languageNow, allEntries, entryProblem, changedSince, changedSinceAsync, noteWindow, windowUsable, USER, readdGuarded } = memory
+  const { memoryInjectionOf, TEAM, ownScope, groupScope, keeperOf, scopeKey, dirOf, today, queued, recoverPending, writable, settled, loadScope, loadScopeAsync, searchEntries, searchEntriesAsync, publish, writeStep, removeStep, appendStep, truncateStep, writeText, botShot, languageNow, allEntries, entryProblem, changedSince, changedSinceAsync, noteWindow, windowUsable, USER, readdGuarded } = memory
   const readScope = loadScopeAsync ?? (async scope => loadScope(scope))
   const readSearchEntries = searchEntriesAsync ?? (async scope => searchEntries(scope))
   const hasChangedSince = changedSinceAsync ?? (async (key, time) => changedSince(key, time))
@@ -173,15 +173,16 @@ export function installTidy(rt, memory) {
     }
   }
 
-  // Every memory with someone to read it for: a team tidy offers only its topics, since
-  // what every Bot always reads is the user's to change.
+  // Every memory with someone to read it for, whose memory system is on: a team tidy
+  // offers only its topics, since what every Bot always reads is the user's to change.
+  const tidyOn = bot => bot !== undefined && memoryInjectionOf(bot).system
   function jobs() {
-    const bots = Object.values(state.bots).map(bot => ({ scope: ownScope(bot.id), keeper: bot, who: `one Bot, ${inlineUntrusted(bot.name)}` }))
+    const bots = Object.values(state.bots).filter(tidyOn).map(bot => ({ scope: ownScope(bot.id), keeper: bot, who: `one Bot, ${inlineUntrusted(bot.name)}` }))
     const rooms = Object.values(state.rooms).flatMap((room) => {
       const keeper = keeperOf(room)
-      return keeper === undefined ? [] : [{ scope: groupScope(room.id), keeper, who: `one group chat, "${inlineUntrusted(room.name)}"` }]
+      return tidyOn(keeper) ? [{ scope: groupScope(room.id), keeper, who: `one group chat, "${inlineUntrusted(room.name)}"` }] : []
     })
-    const main = Object.values(state.bots).find(bot => rt.isMain(bot.id))
+    const main = Object.values(state.bots).find(bot => rt.isMain(bot.id) && tidyOn(bot))
     return [...bots, ...rooms, ...(main === undefined ? [] : [{ scope: TEAM, keeper: main, who: 'the notes a team of Bots shares' }])]
   }
   const scopeEntries = (job, files) => allEntries(job.scope.kind === 'team' ? files.slice(1) : files)

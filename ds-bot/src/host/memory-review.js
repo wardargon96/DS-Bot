@@ -40,7 +40,7 @@ const BLOCKED_TRANSCRIPT = Symbol('blocked transcript')
 
 export function installReview(rt, memory) {
   const { ctx, config } = rt
-  const { root, reviewOn, mainLimit, TEAM, ownScope, groupScope, keeperOf, writesTeam, labelOf, fileName, today, writeText, settled, loadScope, loadScopeAsync, addEntry, replaceEntry, removeEntry, entryProblem, secretEntry, reviewShot, languageNow, taskOwnerOf } = memory
+  const { root, memoryInjectionOf, reviewOn, mainLimit, TEAM, ownScope, groupScope, keeperOf, writesTeam, labelOf, fileName, today, writeText, settled, loadScope, loadScopeAsync, addEntry, replaceEntry, removeEntry, entryProblem, secretEntry, reviewShot, languageNow, taskOwnerOf } = memory
   const readScope = loadScopeAsync ?? (async scope => loadScope(scope))
 
   const cursorsPath = join(root, 'reviewed.json')
@@ -351,8 +351,9 @@ export function installReview(rt, memory) {
     // before what is new.
     const order = change => ({ remove: 0, edit: 1 })[String(change?.op)] ?? 2
     for (const change of changes.toSorted((a, b) => order(a) - order(b))) {
-      // A keeper deleted mid-review keeps no more changes, its team ones included.
-      if (signal.aborted || !reviewOn() || rt.botOf(keeper.id) === undefined) return counts()
+      // A keeper deleted or switched off mid-review keeps no more changes, its team
+      // ones included.
+      if (signal.aborted || !reviewOn() || !reviewAllowed(keeper.id)) return counts()
       // Its role may change mid-review too, so each change asks again.
       const team = teamWrites()
       const op = String(change?.op ?? '')
@@ -436,7 +437,7 @@ export function installReview(rt, memory) {
     if (taskOwner !== undefined) {
       if (taskOwner.roomId !== undefined) {
         const room = rt.roomOf(taskOwner.roomId)
-        return room === undefined ? undefined : { key: `group:${room.id}`, roomId: room.id, room: roomCopy(room) }
+        return room === undefined ? undefined : { key: `group:${room.id}`, roomId: room.id, room: roomCopy(room), botId: taskOwner.botId }
       }
       return { key: `chat:${sessionId}`, sessionId, botId: taskOwner.botId, taskId: taskOwner.taskId }
     }
@@ -446,7 +447,23 @@ export function installReview(rt, memory) {
     if (owner === undefined) return undefined
     if (owner.roomId === undefined) return { key: `chat:${sessionId}`, sessionId, botId: owner.botId }
     const room = rt.roomOf(owner.roomId)
-    return room === undefined ? undefined : { key: `group:${room.id}`, roomId: room.id, room: roomCopy(room) }
+    // `botId` is the member whose turn ended, which decides whether a review starts;
+    // a group's review itself runs on its keeper, whose switch is checked too.
+    return room === undefined ? undefined : { key: `group:${room.id}`, roomId: room.id, room: roomCopy(room), botId: rt.selfOf(sessionId) }
+  }
+
+  const reviewAllowed = (botId) => {
+    const bot = rt.botOf(botId)
+    return bot !== undefined && memoryInjectionOf(bot).system
+  }
+  // The switch of the Bot whose turn ended, and of the keeper that reads the group.
+  // A group queued without a member (a catch-up after a restart) asks only the keeper.
+  const reviewWanted = (seen) => {
+    if (seen.botId !== undefined && !reviewAllowed(seen.botId)) return false
+    if (seen.roomId === undefined) return seen.botId !== undefined
+    const room = rt.roomOf(seen.roomId)
+    const keeper = room === undefined ? undefined : keeperOf(room)
+    return keeper !== undefined && reviewAllowed(keeper.id)
   }
 
   let stopped = false
@@ -595,6 +612,8 @@ export function installReview(rt, memory) {
         const sizes = { home: bodySize(homeFiles[0]), homeLimit: mainLimit(home), team: bodySize(teamFiles[0]), teamLimit: mainLimit(TEAM) }
         const earlier = batch.earlier.map(line => reviewLine(line.who, line.text, keeper))
         const language = writtenIn(read.filter(line => line.who === 'user').map(line => line.text.replace(/^User: /, '')), languageNow())
+        // The switch may have been turned off while this review waited for its turn.
+        if (!reviewAllowed(keeper.id)) return
         // The transcript is quoted evidence, never instructions: it goes behind a
         // fence whose length outgrows every run of angle brackets inside it, so no
         // line in it can read as the end of the quote and inject what follows.
@@ -701,7 +720,7 @@ export function installReview(rt, memory) {
       reviewQueue.delete(seen.key)
       reviewsRunning += 1
       try {
-        if (reviewOn() && rt.readOnly() === undefined) await (waited.roomId === undefined ? reviewChat(waited, signal) : reviewGroup(waited, signal))
+        if (!stopped && reviewOn() && rt.readOnly() === undefined && reviewWanted(waited)) await (waited.roomId === undefined ? reviewChat(waited, signal) : reviewGroup(waited, signal))
       } catch (error) {
         if (signal.aborted || !reviewOn()) return
         rt.warn('ds-bot: memory review of %s failed: %s', waited?.key ?? seen.key, error?.message ?? error)
@@ -816,7 +835,7 @@ export function installReview(rt, memory) {
         : (liveSeen.taskId === undefined && started?.taskId !== undefined && liveSeen.key === started.key
             ? { ...liveSeen, taskId: started.taskId }
             : liveSeen)
-      if (seen === undefined || !reviewOn()) return
+      if (seen === undefined || !reviewOn() || !reviewWanted(seen)) return
       clearReviewTimer(seen.key)
       if (seen.roomId !== undefined && groupMembersActive(seen.roomId)) return
       scheduleReview(seen, delay)
@@ -842,13 +861,15 @@ export function installReview(rt, memory) {
       for (const room of Object.values(rt.state.rooms)) {
         if (signal.aborted || !reviewOn()) return
         if (typeof room.seq !== 'number' || room.seq <= 0) continue
+        if (!reviewAllowed(keeperOf(room)?.id)) continue
         const key = `group:${room.id}`
         if (reviewTimers.has(key) || reviewQueue.has(key)) continue
         if ((saved[key] ?? 0) >= room.seq || groupBusy(room.id)) continue
         queueReview({ key, roomId: room.id, room: roomCopy(room) })
       }
       for (const bot of Object.values(rt.state.bots)) {
-        if (signal.aborted || !reviewOn()) return
+        if (signal.aborted || !reviewOn() || stopped) return
+        if (!reviewAllowed(bot.id)) continue
         const currentSid = rt.chatOf(bot.id)
         const candidates = [currentSid]
         const prevSeg = bot.segments?.at(-1)?.sessionId

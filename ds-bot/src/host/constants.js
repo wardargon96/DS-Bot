@@ -66,6 +66,16 @@ export const SECTION_NAME_MAX = 32
 export const ROLE_MAX = 24
 export const SECTION_COLORS = ['blue', 'orange', 'green', 'violet', 'rose']
 
+// The memory switches of a Bot (memory.js): what its prompt carries, and whether the
+// memory system runs. A switch that is missing is on, so Bots saved before these
+// existed read and keep memory exactly as before. `system` covers the six switches
+// saved before it: group snapshots, review, tidy, update messages, recall and tools.
+export const MEMORY_INJECTION_KEYS = ['rules', 'own', 'team', 'system']
+// The switches saved before `system` replaced them, read once to migrate a Bot.
+export const LEGACY_MEMORY_INJECTION_KEYS = ['rules', 'own', 'team', 'group', 'review', 'tidy', 'update', 'recall', 'tools']
+// The old switches that `system` now stands for.
+export const LEGACY_MEMORY_SYSTEM_KEYS = ['group', 'review', 'tidy', 'update', 'recall', 'tools']
+
 // A team's one DSH Agent: a plain dsh entry in the sidebar, not a Bot. Its Sessions
 // are ordinary root Sessions, so the team tools must not be offered to them.
 export const AGENT_NAME = 'DSH Agent'

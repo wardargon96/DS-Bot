@@ -212,6 +212,61 @@ function MemoryCard({ bot, actions }) {
       h('span', { className: 'bt-mem-row-go' }, t('Manage'), h(ChevronRightIcon))))
 }
 
+// What a Bot's prompt carries of memory, and whether its memory system runs. A switch
+// that is missing is on, so a Bot saved before these existed behaves as before.
+const INJECTION_GROUPS = [
+  ['Injected content', [
+    ['rules', 'Memory rules', 'How the Bot should use and update memory.'],
+    ['own', 'Own memory', "The Bot's own MEMORY.md and topic index."],
+    ['team', 'Team memory', 'The MEMORY.md every Bot shares.'],
+  ]],
+  ['System features', [
+    ['system', 'Memory system', 'Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.'],
+  ]],
+]
+const INJECTION_ROWS = INJECTION_GROUPS.flatMap(([, rows]) => rows)
+
+function MemoryInjectionCard({ bot, save, disabled }) {
+  const [draft, setDraft] = useState(null)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const savedSig = INJECTION_ROWS.map(([id]) => (bot.memoryInjection?.[id] === false ? 0 : 1)).join('')
+  // The saved switches arrive with the roster reload: once they do, the draft is the
+  // saved state and can go, so a successful save never flashes the old switches.
+  useEffect(() => { setDraft(null); setError('') }, [bot.id, savedSig])
+  const onOf = key => (draft === null ? bot.memoryInjection?.[key] !== false : draft[key] === true)
+  const change = (key, on) => {
+    if (saving) return
+    const next = Object.fromEntries(INJECTION_ROWS.map(([id]) => [id, onOf(id)]))
+    next[key] = on
+    setDraft(next)
+    setError('')
+    setSaving(true)
+    // The switch moves at once; `run` reports a failed save and returns false, so the
+    // row falls back to the Bot's saved switches.
+    void Promise.resolve(save({ memoryInjection: next })).then((ok) => {
+      setSaving(false)
+      if (ok === false) {
+        setDraft(null)
+        setError(t('Could not save. Try again.'))
+      }
+    })
+  }
+  return h(Card, { title: t('Memory system') },
+    INJECTION_GROUPS.map(([title, rows]) => h('div', { key: title, className: 'bt-bs-group' },
+      h('div', { className: 'bt-bs-group-title' }, t(title)),
+      rows.map(([key, label, hint]) => h(SwitchRow, {
+        key,
+        label: t(label),
+        hint: t(hint),
+        on: onOf(key),
+        disabled: disabled || saving,
+        onChange: value => change(key, value),
+      })))),
+    error ? h('div', { className: 'bt-note bt-danger', role: 'status' }, error) : null,
+    h('div', { className: 'bt-note' }, t('Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.')))
+}
+
 // A Bot's settings as grouped cards: who it is (avatar, name, label), what it runs on
 // (model), what it does (instructions), its memory and tasks, its Main Bot role, its
 // sidebar place, and copies.
@@ -304,6 +359,7 @@ export function BotSettingsForm({ bot, roster, actions, run }) {
     h(BotCapabilitiesCard, { bot, roster, actions, run, Card, disabled: readOnly }),
     h(BotComputerCard, { bot, roster, actions, run, Card, Row, disabled: readOnly }),
     roster.memory === false ? null : h(MemoryCard, { bot, actions }),
+    roster.memory === false ? null : h(MemoryInjectionCard, { bot, save, disabled: readOnly }),
     h(BotSchedules, { bot, roster, actions }),
     h(Card, null,
       onlyMain
@@ -346,6 +402,10 @@ export const BOT_SETTINGS_CSS = `
 label.bt-bs-row{cursor:text}
 .bt-bs-row>.bt-set-copy{flex:1 1 auto;min-width:0}
 .bt-bs-label{font-size:13px;line-height:18px;font-weight:500}
+.bt-bs-group{display:flex;flex-direction:column}
+.bt-bs-group-title{padding:13px 16px 1px;font-size:11px;line-height:15px;font-weight:600;letter-spacing:.02em;color:var(--bt-ink-3)}
+.bt-bs-group>.bt-bs-group-title+.bt-set-row{min-height:44px;padding-top:9px}
+.bt-bs-group>.bt-set-row+.bt-set-row{border-top:.5px solid var(--bt-line)}
 .bt-bs-row .bt-model-trigger{flex:0 1 auto;min-width:0;max-width:58%}
 .bt-bs-row .bt-sel{flex:0 1 auto;min-width:0;max-width:58%}
 .bt-bs-input{flex:0 1 220px;width:0;min-width:96px;max-width:58%;height:30px;box-sizing:border-box;margin:-4px -6px -4px 0;padding:0 8px;border:.5px solid transparent;border-radius:8px;background:none;color:var(--bt-ink);font:inherit;font-size:13px;text-align:right;outline:none;transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease}

@@ -321,3 +321,29 @@ test('CharacterGrid stays a flat 20-button grid for legacy and aliased Bot shape
   const afterUnregister = walk(CharacterGrid({ look: { shape: 'ring', color: 'blue' }, onShape() {}, onColor() {} })).filter(node => node.props?.className === 'bt-shape')
   assert.equal(afterUnregister.length, 20)
 })
+
+// A card's own tree, with its function components called so their controls show.
+const expand = (node) => {
+  if (node === null || node === undefined || typeof node === 'boolean') return node
+  if (Array.isArray(node)) return node.map(expand)
+  if (typeof node !== 'object') return node
+  if (typeof node.type === 'function') return expand(node.type(node.props))
+  return { ...node, props: { ...node.props, children: expand(node.props?.children) } }
+}
+
+test('the memory system card saves its four switches for this Bot', () => {
+  const writes = []
+  const actions = { updateBot: (id, patch) => { writes.push([id, patch]) } }
+  const roster = { mainBotIds: [], mainBotId: null, rooms: [], models: [], memory: true }
+  const botWithMemory = { ...bot, memoryInjection: { system: false } }
+  const card = walk(BotSettingsForm({ bot: botWithMemory, roster, actions, run: fn => fn }))
+    .find(node => typeof node.type === 'function' && node.type.name === 'MemoryInjectionCard')
+  assert.ok(card, 'the memory system card is part of the Bot settings')
+  const tree = expand(card.type(card.props))
+  const switches = walk(tree).filter(node => node.props?.role === 'switch')
+  assert.equal(switches.length, 4, 'rules, own, team and the memory system')
+  assert.deepEqual(Array.from(switches, node => node.props['aria-checked']), [true, true, true, false])
+  // Turning the rules off keeps every other switch as it was.
+  switches[0].props.onClick()
+  assert.equal(JSON.stringify(writes), JSON.stringify([['b', { memoryInjection: { rules: false, own: true, team: true, system: false } }]]))
+})

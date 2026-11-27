@@ -17,16 +17,20 @@ const react = {
 }
 const module = { exports: {} }
 runInNewContext(outputFiles[0].text, { module, exports: module.exports, require: () => react })
-const { BotCapabilitiesCard, CapabilitiesPage } = module.exports
+const { BotCapabilitiesCard, BotCapabilitySwitches, CapabilitiesPage } = module.exports
 const Card = () => {}
 const items = [{ name: 'echo', kind: 'mcp' }, { name: 'guide', kind: 'skill' }, { name: 'bundle', kind: 'pack' }]
 const walk = node => !node || typeof node !== 'object' ? [] : Array.isArray(node)
   ? node.flatMap(walk) : [node, ...walk(node.props?.children)]
 const textOf = node => typeof node === 'string' ? node : Array.isArray(node)
   ? node.map(textOf).join('') : textOf(node?.props?.children ?? '')
-const render = (bot = {}, extra = {}) => BotCapabilitiesCard({
-  bot: { id: 'writer', ...bot }, roster: { capabilities: items }, Card,
+const render = (bot = {}, extra = {}) => BotCapabilitySwitches({
+  bot: { id: 'writer', ...bot }, roster: { capabilities: items },
   actions: { setBotCapability() {} }, run: promise => promise, ...extra,
+})
+const renderCard = (bot = {}, extra = {}) => BotCapabilitiesCard({
+  bot: { id: 'writer', ...bot }, roster: { capabilities: items }, Card,
+  actions: { openBotCapabilities() {} }, ...extra,
 })
 const groups = tree => walk(tree).filter(node => node.type?.name === 'Segmented')
 
@@ -190,7 +194,7 @@ test('an initial save failure discards the queued choice and restores the roster
 })
 
 test('empty libraries omit the card, and old Bot data without packs still renders', () => {
-  assert.equal(render({}, { roster: {} }), null)
+  assert.equal(renderCard({}, { roster: {} }), null)
   assert.ok(groups(render({ capabilities: ['echo'] })).some(node => node.props.label === 'echo' && node.props.value === 'always'))
   assert.ok(textOf(render()).includes('In catalog: the Bot loads this only when it needs it.'))
 })
@@ -265,7 +269,8 @@ test('configured local MCPs show library approval guidance separately from conne
   const extra = { roster: { capabilities: library, capabilityStatuses: { writer: { [local.name]: { state: 'ready' } } } } }
   for (const bot of [{ packs: [local.name] }, { capabilities: [local.name] }, { capabilities: ['research-tools'] }, { packs: ['research-tools'] }]) {
     const tree = render(bot, extra)
-    assert.ok(textOf(tree).includes('Needs approval · Allow it in Shared capabilities.'))
+    assert.ok(textOf(tree).includes('Needs approval'))
+    assert.ok(!textOf(tree).includes('Allow it in Shared capabilities.'))
     assert.ok(!textOf(tree).includes('Ready'))
   }
   assert.ok(!textOf(render({}, extra)).includes('Needs approval'))

@@ -3445,7 +3445,31 @@ var init_zh = __esm({
       "Enter letters, numbers, and underscores only": "只能输入字母、数字和下划线",
       "Saved but currently unavailable": "已保存但当前不可用",
       "Currently unavailable": "当前不可用",
-      "Settings changed elsewhere. Discard your changes and try again.": "设置已在别处更改。请放弃当前修改后重试。"
+      "Settings changed elsewhere. Discard your changes and try again.": "设置已在别处更改。请放弃当前修改后重试。",
+      // Memory switches, conversation parts, capability and connector dialogs.
+      "Configure connectors": "配置连接器",
+      "Choose which connectors {name} can use.": "选择 {name} 可以使用的连接器。",
+      "No connectors are connected yet.": "还没有连接任何服务。",
+      "Configure capabilities": "配置能力",
+      "For {name}": "为 {name}",
+      "Always on, in catalog, or off, for each capability.": "每项能力可以常驻、列入清单或关闭。",
+      "{on} of {count} on": "{count} 项中已开启 {on} 项",
+      "Memory system": "记忆系统",
+      "Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.": "注入内容的改动在下次新会话或换段后生效；记忆系统功能立即生效。",
+      "Injected content": "注入内容",
+      "System features": "系统功能",
+      "Memory rules": "规则段",
+      "How the Bot should use and update memory.": "Bot 使用和更新记忆的规则。",
+      "Own memory": "个人记忆",
+      "The Bot's own MEMORY.md and topic index.": "Bot 自己的 MEMORY.md 和主题索引。",
+      "The MEMORY.md every Bot shares.": "所有 Bot 共享的 MEMORY.md。",
+      "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.": "自动审查、整理、增量更新消息、自动召回、群快照和记忆工具。关闭后这些全部停止，已保存的记忆保留。",
+      "Conversation part": "对话分段",
+      "The current part is archived; the new one starts from the handoff package. Unavailable while replying.": "当前分段会归档，新分段从交接包开始；正在回复时不可用。",
+      "Started a new part.": "已开始新的一段。",
+      "Wait for this turn to finish, then try again.": "等这一轮结束再试。",
+      "A part change is already under way.": "正在换段，请稍候。",
+      "No conversation part could be started.": "无法开始新的分段。"
     };
     Object.assign(ZH, HOST_ZH);
   }
@@ -3772,6 +3796,10 @@ var init_ja = __esm({
       "Always on via {name}": "{name} 経由で常時有効",
       "In catalog via {name}": "{name} 経由でカタログ内",
       "Allow it in Shared capabilities.": "共有機能で許可してください。",
+      "Configure capabilities": "機能を設定",
+      "For {name}": "{name} 向け",
+      "Always on, in catalog, or off, for each capability.": "各機能を常時有効、カタログ内、オフから選びます。",
+      "{on} of {count} on": "{count} 件中 {on} 件がオン",
       "Background work": "バックグラウンド作業",
       "Background commands after (seconds)": "コマンドをバックグラウンドへ（秒後）",
       "A new reply is waiting": "新しい返信があります",
@@ -3953,6 +3981,9 @@ var init_ja = __esm({
       "The Bot team could not start. {error}. The engine’s startup output — its console, or the app’s startup error box — has the cause.": "Bot チームを起動できませんでした。{error}。原因はエンジンの起動出力（コンソールまたはアプリの起動エラー画面）を確認してください。",
       "Automation tasks": "自動化タスク",
       "Connectors": "コネクタ",
+      "Configure connectors": "コネクタを設定",
+      "Choose which connectors {name} can use.": "{name} が使えるコネクタを選びます。",
+      "No connectors are connected yet.": "まだコネクタが接続されていません。",
       "Search connectors": "コネクタを検索",
       "No connectors": "コネクタはありません",
       "IM": "IM",
@@ -5046,6 +5077,16 @@ var init_ja = __esm({
       "Undo this change": "この変更を元に戻す",
       "Click again to undo": "もう一度クリックすると元に戻します",
       "Memory options": "メモリのオプション",
+      "Memory system": "メモリシステム",
+      "Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.": "注入内容の変更は次回の新しいセッション、またはパート切り替え後に反映されます。メモリシステムの機能はすぐに反映されます。",
+      "Injected content": "注入内容",
+      "System features": "システム機能",
+      "Memory rules": "メモリのルール",
+      "How the Bot should use and update memory.": "Bot がメモリを利用・更新する際のルール。",
+      "Own memory": "個人メモリ",
+      "The Bot's own MEMORY.md and topic index.": "Bot 自身の MEMORY.md とトピック索引。",
+      "The MEMORY.md every Bot shares.": "すべての Bot が共有する MEMORY.md。",
+      "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.": "自動レビュー、整理、更新メッセージ、自動リコール、グループスナップショット、メモリツール。オフにするとすべて停止しますが、保存済みのメモリは残ります。",
       "Close memory": "メモリを閉じる",
       "Back to the summary": "要約に戻る",
       "Regenerate summary": "要約を再生成",
@@ -5472,6 +5513,12 @@ var init_ja = __esm({
       "The Bot also reads and changes files here, without asking you each time.": "Bot はここでもファイルを読み書きします。毎回の確認はありません。",
       "Remove {folder}": "{folder} を外す",
       "Working folder: {folder}": "作業フォルダ: {folder}",
+      "Conversation part": "会話の区切り",
+      "The current part is archived; the new one starts from the handoff package. Unavailable while replying.": "現在の区切りはアーカイブされ、新しい区切りは引き継ぎパッケージから始まります。返信中は使用できません。",
+      "Started a new part.": "新しい区切りを開始しました。",
+      "Wait for this turn to finish, then try again.": "このターンが終わってから、もう一度お試しください。",
+      "A part change is already under way.": "区切りの切り替えはすでに進行中です。",
+      "No conversation part could be started.": "新しい会話の区切りを開始できませんでした。",
       "Folder": "フォルダ",
       "Folders": "フォルダ",
       "Privacy": "プライバシー",
@@ -7760,6 +7807,10 @@ var init_ko = __esm({
       "Always on via {name}": "{name}을(를) 통해 항상 켜짐",
       "In catalog via {name}": "{name}을(를) 통해 카탈로그에 포함",
       "Allow it in Shared capabilities.": "공유 기능에서 허용하세요.",
+      "Configure capabilities": "기능 설정",
+      "For {name}": "{name}용",
+      "Always on, in catalog, or off, for each capability.": "각 기능을 항상 켜짐, 카탈로그에 포함, 끔 중에서 선택합니다.",
+      "{on} of {count} on": "{count}개 중 {on}개 켜짐",
       "Background work": "백그라운드 작업",
       "Background commands after (seconds)": "명령 백그라운드 전환(초)",
       "A new reply is waiting": "새 답변이 도착했습니다",
@@ -7943,6 +7994,9 @@ var init_ko = __esm({
       "The Bot team could not start. {error}. The engine’s startup output — its console, or the app’s startup error box — has the cause.": "Bot 팀을 시작할 수 없습니다. {error}. 엔진의 시작 출력(콘솔 또는 앱의 시작 오류 창)에서 원인을 확인할 수 있습니다.",
       "Automation tasks": "자동화 작업",
       Connectors: "커넥터",
+      "Configure connectors": "커넥터 설정",
+      "Choose which connectors {name} can use.": "{name}이(가) 사용할 커넥터를 선택합니다.",
+      "No connectors are connected yet.": "아직 연결된 커넥터가 없습니다.",
       "Search connectors": "커넥터 검색",
       "No connectors": "커넥터 없음",
       IM: "IM",
@@ -9068,6 +9122,16 @@ var init_ko = __esm({
       "Undo this change": "이 변경 실행 취소",
       "Click again to undo": "실행 취소하려면 한 번 더 클릭하세요",
       "Memory options": "메모리 옵션",
+      "Memory system": "메모리 시스템",
+      "Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.": "주입 내용의 변경은 새 세션 또는 파트 전환 후에 적용되고, 메모리 시스템 기능은 즉시 적용됩니다.",
+      "Injected content": "주입 내용",
+      "System features": "시스템 기능",
+      "Memory rules": "메모리 규칙",
+      "How the Bot should use and update memory.": "Bot이 메모리를 사용하고 갱신하는 규칙입니다.",
+      "Own memory": "개인 메모리",
+      "The Bot's own MEMORY.md and topic index.": "Bot 자신의 MEMORY.md와 주제 색인입니다.",
+      "The MEMORY.md every Bot shares.": "모든 Bot이 공유하는 MEMORY.md입니다.",
+      "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.": "자동 검토, 정리, 갱신 메시지, 자동 리콜, 그룹 스냅샷, 메모리 도구입니다. 끄면 모두 멈추고 저장된 메모리는 남습니다.",
       "Close memory": "메모리 닫기",
       "Back to the summary": "요약으로 돌아가기",
       "Regenerate summary": "요약 다시 생성",
@@ -9502,6 +9566,12 @@ var init_ko = __esm({
       "The Bot also reads and changes files here, without asking you each time.": "Bot이 여기서도 매번 승인받지 않고 파일을 읽고 수정합니다.",
       "Remove {folder}": "{folder} 제거",
       "Working folder: {folder}": "작업 폴더: {folder}",
+      "Conversation part": "대화 파트",
+      "The current part is archived; the new one starts from the handoff package. Unavailable while replying.": "현재 파트는 보관되고 새 파트는 인계 패키지에서 시작합니다. 답변 중에는 사용할 수 없습니다.",
+      "Started a new part.": "새 파트를 시작했습니다.",
+      "Wait for this turn to finish, then try again.": "이 턴이 끝난 뒤 다시 시도하세요.",
+      "A part change is already under way.": "이미 파트 전환이 진행 중입니다.",
+      "No conversation part could be started.": "새 대화 파트를 시작할 수 없습니다.",
       Folder: "폴더",
       Folders: "폴더",
       Privacy: "프라이버시",
@@ -11793,6 +11863,10 @@ var init_es = __esm({
       "Always on via {name}": "Siempre activo mediante {name}",
       "In catalog via {name}": "En el catálogo mediante {name}",
       "Allow it in Shared capabilities.": "Permítelo en Capacidades compartidas.",
+      "Configure capabilities": "Configurar capacidades",
+      "For {name}": "Para {name}",
+      "Always on, in catalog, or off, for each capability.": "Cada capacidad puede estar siempre activa, en el catálogo o desactivada.",
+      "{on} of {count} on": "{on} de {count} activadas",
       "Background work": "Trabajo en segundo plano",
       "Background commands after (seconds)": "Pasar comandos a segundo plano tras (segundos)",
       "A new reply is waiting": "Tienes una nueva respuesta",
@@ -11976,6 +12050,9 @@ var init_es = __esm({
       "The Bot team could not start. {error}. The engine’s startup output — its console, or the app’s startup error box — has the cause.": "El equipo de Bots no pudo iniciarse. {error}. La salida de inicio del motor —su consola o el cuadro de error de inicio de la aplicación— indica la causa.",
       "Automation tasks": "Tareas de automatización",
       Connectors: "Conectores",
+      "Configure connectors": "Configurar conectores",
+      "Choose which connectors {name} can use.": "Elige qué conectores puede usar {name}.",
+      "No connectors are connected yet.": "Todavía no hay conectores conectados.",
       "Search connectors": "Buscar conectores",
       "No connectors": "Sin conectores",
       IM: "IM",
@@ -13101,6 +13178,16 @@ var init_es = __esm({
       "Undo this change": "Deshacer este cambio",
       "Click again to undo": "Haz clic de nuevo para deshacer",
       "Memory options": "Opciones de memoria",
+      "Memory system": "Sistema de memoria",
+      "Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.": "Los cambios de contenido inyectado se aplican en una sesión nueva o tras cambiar de parte; los del sistema de memoria son inmediatos.",
+      "Injected content": "Contenido inyectado",
+      "System features": "Funciones del sistema",
+      "Memory rules": "Reglas de memoria",
+      "How the Bot should use and update memory.": "Cómo debe usar y actualizar la memoria el Bot.",
+      "Own memory": "Memoria propia",
+      "The Bot's own MEMORY.md and topic index.": "El MEMORY.md del Bot y su índice de temas.",
+      "The MEMORY.md every Bot shares.": "El MEMORY.md que comparten todos los Bots.",
+      "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.": "Revisión automática, orden, mensajes de actualización, recuperación automática, instantáneas de grupo y herramientas de memoria. Apagado: todo se detiene; la memoria guardada se queda.",
       "Close memory": "Cerrar memoria",
       "Back to the summary": "Volver al resumen",
       "Regenerate summary": "Regenerar resumen",
@@ -13535,6 +13622,12 @@ var init_es = __esm({
       "The Bot also reads and changes files here, without asking you each time.": "El Bot también lee y modifica archivos aquí sin pedirte permiso cada vez.",
       "Remove {folder}": "Quitar {folder}",
       "Working folder: {folder}": "Carpeta de trabajo: {folder}",
+      "Conversation part": "Parte de la conversación",
+      "The current part is archived; the new one starts from the handoff package. Unavailable while replying.": "La parte actual se archiva; la nueva empieza con el paquete de traspaso. No disponible mientras responde.",
+      "Started a new part.": "Parte nueva empezada.",
+      "Wait for this turn to finish, then try again.": "Espera a que termine este turno y vuelve a intentarlo.",
+      "A part change is already under way.": "Ya hay un cambio de parte en curso.",
+      "No conversation part could be started.": "No se pudo empezar ninguna parte nueva.",
       Folder: "Carpeta",
       Folders: "Carpetas",
       Privacy: "Privacidad",
@@ -15826,6 +15919,10 @@ var init_fr = __esm({
       "Always on via {name}": "Toujours actif via {name}",
       "In catalog via {name}": "Dans le catalogue via {name}",
       "Allow it in Shared capabilities.": "Autorisez-le dans Capacités partagées.",
+      "Configure capabilities": "Configurer les capacités",
+      "For {name}": "Pour {name}",
+      "Always on, in catalog, or off, for each capability.": "Pour chaque capacité : toujours active, au catalogue ou désactivée.",
+      "{on} of {count} on": "{on} sur {count} activées",
       "Background work": "Travail en arrière-plan",
       "Background commands after (seconds)": "Passer les commandes en arrière-plan après (secondes)",
       "A new reply is waiting": "Une nouvelle réponse vous attend",
@@ -16007,6 +16104,9 @@ var init_fr = __esm({
       "The Bot team could not start. {error}. The engine’s startup output — its console, or the app’s startup error box — has the cause.": "L’équipe de Bots n’a pas pu démarrer. {error}. La sortie de démarrage du moteur — sa console ou la boîte d’erreur de l’application — en indique la cause.",
       "Automation tasks": "Tâches d’automatisation",
       "Connectors": "Connecteurs",
+      "Configure connectors": "Configurer les connecteurs",
+      "Choose which connectors {name} can use.": "Choisissez les connecteurs que {name} peut utiliser.",
+      "No connectors are connected yet.": "Aucun connecteur n'est encore connecté.",
       "Search connectors": "Rechercher des connecteurs",
       "No connectors": "Aucun connecteur",
       "IM": "IM",
@@ -17100,6 +17200,16 @@ var init_fr = __esm({
       "Undo this change": "Annuler cette modification",
       "Click again to undo": "Cliquez à nouveau pour annuler",
       "Memory options": "Options de la mémoire",
+      "Memory system": "Système de mémoire",
+      "Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.": "Les changements de contenu injecté prennent effet dans une nouvelle session ou après un changement de partie ; les changements du système de mémoire sont immédiats.",
+      "Injected content": "Contenu injecté",
+      "System features": "Fonctions du système",
+      "Memory rules": "Règles de mémoire",
+      "How the Bot should use and update memory.": "Comment le Bot doit utiliser et mettre à jour la mémoire.",
+      "Own memory": "Mémoire personnelle",
+      "The Bot's own MEMORY.md and topic index.": "Le MEMORY.md du Bot et son index de sujets.",
+      "The MEMORY.md every Bot shares.": "Le MEMORY.md partagé par tous les Bots.",
+      "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.": "Relecture automatique, rangement, messages de mise à jour, rappel automatique, instantanés de groupe et outils de mémoire. Désactivé : tout s'arrête, la mémoire enregistrée reste.",
       "Close memory": "Fermer la mémoire",
       "Back to the summary": "Retour au résumé",
       "Regenerate summary": "Régénérer le résumé",
@@ -17526,6 +17636,12 @@ var init_fr = __esm({
       "The Bot also reads and changes files here, without asking you each time.": "Le Bot lit et modifie aussi les fichiers ici sans vous demander votre accord à chaque fois.",
       "Remove {folder}": "Retirer {folder}",
       "Working folder: {folder}": "Dossier de travail : {folder}",
+      "Conversation part": "Partie de conversation",
+      "The current part is archived; the new one starts from the handoff package. Unavailable while replying.": "La partie actuelle est archivée ; la nouvelle commence par le paquet de passation. Indisponible pendant une réponse.",
+      "Started a new part.": "Nouvelle partie commencée.",
+      "Wait for this turn to finish, then try again.": "Attendez la fin de ce tour, puis réessayez.",
+      "A part change is already under way.": "Un changement de partie est déjà en cours.",
+      "No conversation part could be started.": "Aucune nouvelle partie de conversation n'a pu démarrer.",
       "Folder": "Dossier",
       "Folders": "Dossiers",
       "Privacy": "Confidentialité",
@@ -19814,6 +19930,10 @@ var init_de = __esm({
       "Always on via {name}": "Immer aktiv über {name}",
       "In catalog via {name}": "Im Katalog über {name}",
       "Allow it in Shared capabilities.": "Erlaube dies unter Geteilte Fähigkeiten.",
+      "Configure capabilities": "Fähigkeiten einrichten",
+      "For {name}": "Für {name}",
+      "Always on, in catalog, or off, for each capability.": "Jede Fähigkeit: immer aktiv, im Katalog oder aus.",
+      "{on} of {count} on": "{on} von {count} an",
       "Background work": "Hintergrundarbeit",
       "Background commands after (seconds)": "Befehle in den Hintergrund nach (Sekunden)",
       "A new reply is waiting": "Eine neue Antwort wartet auf dich",
@@ -19997,6 +20117,9 @@ var init_de = __esm({
       "The Bot team could not start. {error}. The engine’s startup output — its console, or the app’s startup error box — has the cause.": "Das Bot-Team konnte nicht starten. {error}. Die Ursache steht in der Startausgabe der Engine – in ihrer Konsole oder im Startfehlerfenster der App.",
       "Automation tasks": "Automatisierungsaufgaben",
       Connectors: "Konnektoren",
+      "Configure connectors": "Konnektoren einrichten",
+      "Choose which connectors {name} can use.": "Wähle, welche Konnektoren {name} nutzen kann.",
+      "No connectors are connected yet.": "Es sind noch keine Konnektoren verbunden.",
       "Search connectors": "Konnektoren suchen",
       "No connectors": "Keine Konnektoren",
       IM: "IM",
@@ -21122,6 +21245,16 @@ var init_de = __esm({
       "Undo this change": "Diese Änderung rückgängig machen",
       "Click again to undo": "Zum Rückgängigmachen erneut klicken",
       "Memory options": "Gedächtnisoptionen",
+      "Memory system": "Gedächtnissystem",
+      "Injected content changes take effect in a new Session or after a part change; the memory system changes immediately.": "Änderungen am eingefügten Inhalt gelten in einer neuen Sitzung oder nach einem Teilwechsel; das Gedächtnissystem wirkt sofort.",
+      "Injected content": "Eingefügter Inhalt",
+      "System features": "Systemfunktionen",
+      "Memory rules": "Gedächtnisregeln",
+      "How the Bot should use and update memory.": "Wie der Bot das Gedächtnis nutzt und aktualisiert.",
+      "Own memory": "Eigenes Gedächtnis",
+      "The Bot's own MEMORY.md and topic index.": "Die eigene MEMORY.md des Bots und ihr Themenindex.",
+      "The MEMORY.md every Bot shares.": "Die MEMORY.md, die alle Bots teilen.",
+      "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays.": "Automatische Prüfung, Aufräumen, Aktualisierungsnachrichten, automatischer Abruf, Gruppen-Schnappschüsse und die Gedächtniswerkzeuge. Aus: alles stoppt; gespeichertes Gedächtnis bleibt.",
       "Close memory": "Gedächtnis schließen",
       "Back to the summary": "Zurück zur Zusammenfassung",
       "Regenerate summary": "Zusammenfassung neu erstellen",
@@ -21556,6 +21689,12 @@ var init_de = __esm({
       "The Bot also reads and changes files here, without asking you each time.": "Der Bot liest und ändert auch hier Dateien, ohne dich jedes Mal zu fragen.",
       "Remove {folder}": "{folder} entfernen",
       "Working folder: {folder}": "Arbeitsordner: {folder}",
+      "Conversation part": "Gesprächsteil",
+      "The current part is archived; the new one starts from the handoff package. Unavailable while replying.": "Der aktuelle Teil wird archiviert; der neue beginnt mit dem Übergabepaket. Während einer Antwort nicht verfügbar.",
+      "Started a new part.": "Neuer Teil begonnen.",
+      "Wait for this turn to finish, then try again.": "Warte, bis dieser Durchlauf endet, und versuche es dann erneut.",
+      "A part change is already under way.": "Ein Teilwechsel läuft bereits.",
+      "No conversation part could be started.": "Es konnte kein neuer Gesprächsteil begonnen werden.",
       Folder: "Ordner",
       Folders: "Ordner",
       Privacy: "Datenschutz",
@@ -26331,6 +26470,8 @@ function createTeamStore({
     settings: null,
     releaseNotes: null,
     memory: null,
+    connectors: null,
+    capabilities: null,
     toast: null,
     signIn: null,
     renameAgent: null,
@@ -32465,6 +32606,19 @@ function teamActions({ call: call2, after, partFor, roster, ui, live, cards, hel
     closeMemory: () => {
       ui.set((state) => state.memory ? { ...state, memory: null } : state);
     },
+    // The per-Bot connectors and capabilities dialogs, opened by id.
+    openBotConnectors: (id) => {
+      if (id) ui.set((state) => ({ ...state, connectors: id, menu: null, palette: null, newChat: null }));
+    },
+    closeBotConnectors: () => {
+      ui.set((state) => state.connectors ? { ...state, connectors: null } : state);
+    },
+    openBotCapabilities: (id) => {
+      if (id) ui.set((state) => ({ ...state, capabilities: id, menu: null, palette: null, newChat: null }));
+    },
+    closeBotCapabilities: () => {
+      ui.set((state) => state.capabilities ? { ...state, capabilities: null } : state);
+    },
     openConnectors: () => {
       ui.set((state) => ({ ...state, ...clearShortcutsPatch(state), settings: { page: "connectors", id: null }, menu: null, palette: null, newChat: null }));
     },
@@ -32608,6 +32762,8 @@ function teamActions({ call: call2, after, partFor, roster, ui, live, cards, hel
     deleteAvatar: (id) => call2("avatar-delete", { id }),
     createRoom: (members, options = {}) => after(call2("create-room", { members, ...options })),
     updateBot: (id, patch) => after(call2("update-bot", { id, ...patch })),
+    // Start a fresh part for the Bot's own chat, from its details panel.
+    switchPartNow: (id) => after(call2("switch-part", { id })),
     // Give up one wait the Bot has on a hand-off that will not come back.
     abandonWork: (id) => after(call2("abandon-work", { id })),
     resumeWork: (id) => after(call2("resume-work", { id })),
@@ -35918,10 +36074,10 @@ html[data-windows-titlebar] body[data-bt-os=macos] .bt-panel [data-window-drag] 
 .bt-settings-layer{position:fixed;inset:var(--bt-chrome-top,0px) 0 0;z-index:60;display:flex;align-items:center;justify-content:center;font-family:var(--bt-font)}
 .bt-scrim{position:absolute;inset:0;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:bt-fade .22s ease-out}
 body[data-ds-dark-theme] .bt-scrim{background:rgba(0,0,0,.5)}
-.bt-settings{--bt-set-nav-w:212px;--bt-set-w:min(1100px,calc(100vw - 48px));--bt-set-h:min(780px,calc(100vh - 2*max(32px,var(--bt-overlay-top,32px))));position:relative;width:var(--bt-set-w);height:var(--bt-set-h);background:var(--bt-main);border-radius:20px;border:.5px solid var(--bt-glass-rim);box-shadow:var(--bt-dialog-shadow);display:flex;overflow:hidden;color:var(--bt-ink);animation:bt-dialog-rise ${SPRING_SHAPE.duration}ms ${SPRING_SHAPE.easing},bt-veil-in .2s ease-out}
-:is(.bt-settings-layer,.bt-mem-layer)[data-leaving]{pointer-events:none}
-:is(.bt-settings-layer,.bt-mem-layer)[data-leaving] .bt-scrim{opacity:0;transition:opacity .16s ease-in}
-:is(.bt-settings-layer,.bt-mem-layer)[data-leaving]>[role=dialog]{animation:bt-dialog-sink .16s cubic-bezier(.4,0,1,1) forwards}
+.bt-settings{--bt-set-nav-w:212px;--bt-set-w:min(1100px,calc(100vw - 48px));--bt-set-h:min(780px,calc(100vh - 2*max(32px,var(--dsh-frame-overlay-top,32px))));position:relative;width:var(--bt-set-w);height:var(--bt-set-h);background:var(--bt-main);border-radius:20px;border:.5px solid var(--bt-glass-rim);box-shadow:var(--bt-dialog-shadow);display:flex;overflow:hidden;color:var(--bt-ink);animation:bt-dialog-rise ${SPRING_SHAPE.duration}ms ${SPRING_SHAPE.easing},bt-veil-in .2s ease-out}
+:is(.bt-settings-layer,.bt-mem-layer,.bt-config-layer)[data-leaving]{pointer-events:none}
+:is(.bt-settings-layer,.bt-mem-layer,.bt-config-layer)[data-leaving] .bt-scrim{opacity:0;transition:opacity .16s ease-in}
+:is(.bt-settings-layer,.bt-mem-layer,.bt-config-layer)[data-leaving]>[role=dialog]{animation:bt-dialog-sink .16s cubic-bezier(.4,0,1,1) forwards}
 @keyframes bt-dialog-rise{from{translate:0 12px;scale:.96}}
 @keyframes bt-dialog-sink{to{opacity:0;translate:0 6px;scale:.975;filter:var(--bt-fx-blur-3,blur(3px))}}
 @media (prefers-reduced-motion:reduce){.bt-settings,.bt-scrim{animation:bt-fade .12s ease-out!important}}
@@ -36760,6 +36916,23 @@ body[data-ds-dark-theme] .bt-select{color-scheme:dark}
 .bt-seg[data-layout=stack] button{overflow-wrap:anywhere}
 @keyframes bt-rise{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
+/* Connectors and capabilities dialogs: a compact list of switches. */
+.bt-config-layer{position:fixed;inset:var(--dsh-frame-chrome-top,0px) 0 0;z-index:61;display:flex;align-items:center;justify-content:center;padding:0 24px;box-sizing:border-box;font-family:var(--bt-font)}
+.bt-config{position:relative;width:min(560px,100%);max-height:min(720px,calc(100vh - 2*max(32px,var(--dsh-frame-overlay-top,32px))));background:var(--bt-main);border-radius:20px;border:.5px solid var(--bt-line-2);box-shadow:var(--bt-dialog-shadow,0 24px 80px rgba(0,0,0,.24));display:flex;flex-direction:column;overflow:hidden;color:var(--bt-ink);outline:none;animation:bt-dialog-rise ${SPRING_SHAPE.duration}ms ${SPRING_SHAPE.easing},bt-veil-in .2s ease-out}
+.bt-config-head{display:flex;align-items:center;gap:8px;height:60px;flex:none;padding:0 14px 0 24px;border-bottom:.5px solid var(--bt-line);box-sizing:border-box}
+.bt-config-head h2{margin:0;font-size:17px;line-height:24px;font-weight:600;white-space:nowrap}
+.bt-config-status{font-size:13px;line-height:18px;color:var(--bt-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt-config-gap{flex:1}
+.bt-config-head .bt-icon-btn{width:32px;height:32px;flex:none}
+.bt-config-body{flex:1;min-height:0;overflow-y:auto;padding:8px 8px 12px;scrollbar-width:thin;display:flex;flex-direction:column}
+.bt-config-body>.bt-set-row+.bt-set-row{border-top:.5px solid var(--bt-line)}
+.bt-config-body>.bt-note{margin:8px 12px}
+.bt-config-capabilities{gap:16px}
+.bt-config-group{display:flex;flex-direction:column}
+.bt-config-group-title{margin:0;padding:10px 12px 2px;font-size:12px;line-height:18px;font-weight:600;color:var(--bt-ink-2)}
+@media (max-width:640px){.bt-config-layer{padding:0}.bt-config{width:100vw;height:100%;max-height:none;border-radius:0;border:0}}
+@media (prefers-reduced-motion:reduce){.bt-config{animation:none}}
+
 /* Memory dialog: a summary of every entry, the entries behind the menu, "Ask or update" below. */
 .bt-mem-row{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 8px 0 10px;border:.5px solid var(--bt-line-2);border-radius:10px;background:var(--bt-card);color:var(--bt-ink);font:inherit;font-size:13px;cursor:pointer;box-sizing:border-box;transition:background-color .12s ease}
 .bt-mem-row:hover{background:var(--bt-hover)}
@@ -36890,7 +37063,7 @@ body[data-ds-dark-theme] .bt-soft-sm.bt-with-icon:not(.bt-tour-trigger):hover:no
 :is(.bt-soft,.bt-send,.bt-mini,.bt-tab,.bt-avedit-tab,.bt-q-submit,.bt-q-btn):active:not(:disabled){scale:.96}
 @media (prefers-reduced-motion:reduce){.bt-thumb,.bt-tour-spot,.bt-tour-card{transition:none}.bt-panel-view>[data-move],.bt-drawer-name-input,.bt-veil,.bt-pop-in,.bt-token,.bt-drop,.bt-newchat,.bt-option-hint,.bt-connector-form,.bt-settings-head>*,.bt-tour-spot,.bt-tour-card,.bt-main-pill[data-confirm],.bt-main-pill[aria-pressed=true] .bt-main-pill-mark{animation:none}}
 /* Safe-area padding where full-screen layers and bottom regions meet the device's own bars. */
-.bt-settings-layer,.bt-mem-layer,.bt-palette-layer{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-config-layer{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .bt-panel{padding-bottom:env(safe-area-inset-bottom,0px)}
 .bt-settings-scroll{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .bt-voice-bar{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
@@ -37013,7 +37186,7 @@ body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"]):not(.bt-spin):not(
 .bt-rn-link:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px;border-radius:4px}
 .bt-rn-ok{flex:none;white-space:nowrap;height:36px;padding:0 20px;font-size:14px;line-height:20px;font-weight:500}
 @media (prefers-reduced-motion:reduce){.bt-rn-dialog,.bt-rn-layer[data-leaving] .bt-rn-dialog{animation:none}}
-body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us):not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *:not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us)::before,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us)::after,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *::before,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *::after{animation:none!important;transition:none!important}
+body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-config-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us):not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-config-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *:not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-config-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us)::before,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-config-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us)::after,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-config-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *::before,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-rn-layer,.bt-config-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *::after{animation:none!important;transition:none!important}
 body[data-bt-effects=off] :is(.bt-spin,.bt-model-spin,.bt-mem-spin,.bt-loading-spin){animation-timing-function:steps(8)!important;transition:none!important}
 `;
 var CONVERSATION_CSS = `
@@ -47811,7 +47984,8 @@ function CapabilitiesPage({ roster, actions, run: run2 }) {
     )
   );
 }
-function BotCapabilitiesCard({ bot, roster, actions, run: run2, Card: Card3, disabled = false }) {
+var capabilityItems = (roster) => [...roster.capabilities ?? []].sort((a, b2) => Number(b2.kind === "pack") - Number(a.kind === "pack") || a.name.localeCompare(b2.name));
+function BotCapabilitySwitches({ bot, roster, actions, run: run2, disabled = false }) {
   const pending = (0, import_react30.useRef)(/* @__PURE__ */ new Map());
   const [, redraw] = (0, import_react30.useState)(0);
   const refresh = () => redraw((value) => value + 1);
@@ -47841,17 +48015,17 @@ function BotCapabilitiesCard({ bot, roster, actions, run: run2, Card: Card3, dis
     };
     void run2(save());
   };
-  const items = [...roster.capabilities ?? []].sort((a, b2) => Number(b2.kind === "pack") - Number(a.kind === "pack") || a.name.localeCompare(b2.name));
+  const items = capabilityItems(roster);
   const builtinNames = new Set(items.filter((item) => item.builtin).map((item) => item.name));
   const attached = new Set(bot.capabilities ?? []);
   const catalog = new Set(bot.packs ?? []);
   const savedMode = (name) => attached.has(name) ? "always" : catalog.has(name) ? "catalog" : "off";
   const modeOf = (name) => pending.current.get(name)?.desired ?? savedMode(name);
   const statuses = roster.capabilityStatuses?.[bot.id] ?? {};
-  if (items.length === 0) return null;
+  if (items.length === 0) return (0, import_react30.createElement)("div", { className: "bt-note" }, t("No capabilities saved"));
   return (0, import_react30.createElement)(
-    Card3,
-    { title: t("Capabilities") },
+    import_react30.Fragment,
+    null,
     (0, import_react30.createElement)("div", { className: "bt-set-row" }, (0, import_react30.createElement)("span", { className: "bt-set-hint bt-capability-hint" }, t("In catalog: the Bot loads this only when it needs it."))),
     items.map((item) => {
       const saved = savedMode(item.name);
@@ -47875,7 +48049,7 @@ function BotCapabilitiesCard({ bot, roster, actions, run: run2, Card: Card3, dis
             mode === "off" ? `${t("Off")} · ` : null,
             modeOf(pack.name) === "always" ? t("Always on via {name}", { name: pack.name }) : t("In catalog via {name}", { name: pack.name })
           )),
-          needsApproval ? (0, import_react30.createElement)("span", { className: "bt-set-hint bt-capability-hint" }, t("Needs approval"), " · ", t("Allow it in Shared capabilities.")) : null,
+          needsApproval ? (0, import_react30.createElement)("span", { className: "bt-set-hint bt-capability-hint" }, t("Needs approval")) : null,
           hint ? (0, import_react30.createElement)("span", { className: "bt-set-hint" }, hint) : null
         ),
         (0, import_react30.createElement)(Segmented, { label: item.name, value: mode }, options.map(([value, label]) => (0, import_react30.createElement)("button", {
@@ -47887,6 +48061,75 @@ function BotCapabilitiesCard({ bot, roster, actions, run: run2, Card: Card3, dis
         }, t(label))))
       );
     })
+  );
+}
+var onCount = (bot, items) => {
+  const attached = new Set(bot.capabilities ?? []);
+  const catalog = new Set(bot.packs ?? []);
+  return items.filter((item) => attached.has(item.name) || catalog.has(item.name)).length;
+};
+function BotCapabilitiesCard({ bot, roster, actions, Card: Card3 }) {
+  const items = capabilityItems(roster);
+  if (items.length === 0) return null;
+  const on = onCount(bot, items);
+  return (0, import_react30.createElement)(
+    Card3,
+    { title: t("Capabilities") },
+    (0, import_react30.createElement)(
+      "div",
+      { className: "bt-set-row bt-bs-row" },
+      (0, import_react30.createElement)(
+        "span",
+        { className: "bt-set-copy" },
+        (0, import_react30.createElement)("span", { className: "bt-bs-label" }, t("{on} of {count} on", { on, count: items.length })),
+        (0, import_react30.createElement)("span", { className: "bt-set-hint" }, t("Always on, in catalog, or off, for each capability."))
+      ),
+      (0, import_react30.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => actions.openBotCapabilities(bot.id) }, t("Configure capabilities"))
+    )
+  );
+}
+function CapabilitiesDialog({ bot, roster, actions, leaving = false }) {
+  const [error, setError] = (0, import_react30.useState)("");
+  const dialog = (0, import_react30.useRef)(null);
+  const close = () => actions.closeBotCapabilities();
+  useEscape(close, !leaving);
+  useModalFocusTrap(dialog, !leaving);
+  const run2 = (task) => Promise.resolve(task).then(() => {
+    setError("");
+    return true;
+  }, (failure) => {
+    setError(failure?.message ?? String(failure));
+    return false;
+  });
+  const items = capabilityItems(roster);
+  const on = onCount(bot, items);
+  return (0, import_react30.createElement)(
+    "div",
+    { className: "bt-config-layer", "data-leaving": leaving || void 0 },
+    (0, import_react30.createElement)("div", { className: "bt-scrim", onMouseDown: close }),
+    (0, import_react30.createElement)(
+      "div",
+      { ref: dialog, className: "bt-config", role: "dialog", "aria-modal": true, "aria-label": t("Capabilities"), tabIndex: -1 },
+      (0, import_react30.createElement)(
+        "div",
+        { className: "bt-config-head" },
+        (0, import_react30.createElement)("h2", null, t("Capabilities")),
+        (0, import_react30.createElement)("span", { className: "bt-config-status" }, t("{on} of {count} on", { on, count: items.length })),
+        (0, import_react30.createElement)("span", { className: "bt-config-gap" }),
+        (0, import_react30.createElement)("button", { type: "button", className: "bt-icon-btn", "aria-label": t("Close"), onClick: close }, (0, import_react30.createElement)(CloseIcon))
+      ),
+      (0, import_react30.createElement)(
+        "div",
+        { className: "bt-config-body bt-config-capabilities" },
+        error ? (0, import_react30.createElement)("div", { className: "bt-note bt-danger", role: "alert" }, error) : null,
+        (0, import_react30.createElement)(
+          "div",
+          { className: "bt-config-group" },
+          (0, import_react30.createElement)("h3", { className: "bt-config-group-title" }, t("For {name}", { name: bot.name })),
+          (0, import_react30.createElement)(BotCapabilitySwitches, { bot, roster, actions, run: run2 })
+        )
+      )
+    )
   );
 }
 
@@ -50166,6 +50409,62 @@ function MemoryCard({ bot, actions }) {
     )
   );
 }
+var INJECTION_GROUPS = [
+  ["Injected content", [
+    ["rules", "Memory rules", "How the Bot should use and update memory."],
+    ["own", "Own memory", "The Bot's own MEMORY.md and topic index."],
+    ["team", "Team memory", "The MEMORY.md every Bot shares."]
+  ]],
+  ["System features", [
+    ["system", "Memory system", "Automatic review, tidy, update messages, automatic recall, group snapshots and the memory tools. Off: all of them stop; saved memory stays."]
+  ]]
+];
+var INJECTION_ROWS = INJECTION_GROUPS.flatMap(([, rows2]) => rows2);
+function MemoryInjectionCard({ bot, save, disabled }) {
+  const [draft, setDraft] = (0, import_react35.useState)(null);
+  const [error, setError] = (0, import_react35.useState)("");
+  const [saving, setSaving] = (0, import_react35.useState)(false);
+  const savedSig = INJECTION_ROWS.map(([id]) => bot.memoryInjection?.[id] === false ? 0 : 1).join("");
+  (0, import_react35.useEffect)(() => {
+    setDraft(null);
+    setError("");
+  }, [bot.id, savedSig]);
+  const onOf = (key) => draft === null ? bot.memoryInjection?.[key] !== false : draft[key] === true;
+  const change = (key, on) => {
+    if (saving) return;
+    const next = Object.fromEntries(INJECTION_ROWS.map(([id]) => [id, onOf(id)]));
+    next[key] = on;
+    setDraft(next);
+    setError("");
+    setSaving(true);
+    void Promise.resolve(save({ memoryInjection: next })).then((ok) => {
+      setSaving(false);
+      if (ok === false) {
+        setDraft(null);
+        setError(t("Could not save. Try again."));
+      }
+    });
+  };
+  return (0, import_react35.createElement)(
+    Card2,
+    { title: t("Memory system") },
+    INJECTION_GROUPS.map(([title, rows2]) => (0, import_react35.createElement)(
+      "div",
+      { key: title, className: "bt-bs-group" },
+      (0, import_react35.createElement)("div", { className: "bt-bs-group-title" }, t(title)),
+      rows2.map(([key, label, hint]) => (0, import_react35.createElement)(SwitchRow, {
+        key,
+        label: t(label),
+        hint: t(hint),
+        on: onOf(key),
+        disabled: disabled || saving,
+        onChange: (value) => change(key, value)
+      }))
+    )),
+    error ? (0, import_react35.createElement)("div", { className: "bt-note bt-danger", role: "status" }, error) : null,
+    (0, import_react35.createElement)("div", { className: "bt-note" }, t("Injected content changes take effect in a new Session or after a part change; the memory system changes immediately."))
+  );
+}
 function BotSettingsForm({ bot, roster, actions, run: run2 }) {
   const readOnly = Boolean(roster?.readOnly);
   const [editing, setEditing] = (0, import_react35.useState)(false);
@@ -50309,6 +50608,7 @@ function BotSettingsForm({ bot, roster, actions, run: run2 }) {
     (0, import_react35.createElement)(BotCapabilitiesCard, { bot, roster, actions, run: run2, Card: Card2, disabled: readOnly }),
     (0, import_react35.createElement)(BotComputerCard, { bot, roster, actions, run: run2, Card: Card2, Row, disabled: readOnly }),
     roster.memory === false ? null : (0, import_react35.createElement)(MemoryCard, { bot, actions }),
+    roster.memory === false ? null : (0, import_react35.createElement)(MemoryInjectionCard, { bot, save, disabled: readOnly }),
     (0, import_react35.createElement)(BotSchedules, { bot, roster, actions }),
     (0, import_react35.createElement)(
       Card2,
@@ -50373,6 +50673,10 @@ var BOT_SETTINGS_CSS = `
 label.bt-bs-row{cursor:text}
 .bt-bs-row>.bt-set-copy{flex:1 1 auto;min-width:0}
 .bt-bs-label{font-size:13px;line-height:18px;font-weight:500}
+.bt-bs-group{display:flex;flex-direction:column}
+.bt-bs-group-title{padding:13px 16px 1px;font-size:11px;line-height:15px;font-weight:600;letter-spacing:.02em;color:var(--bt-ink-3)}
+.bt-bs-group>.bt-bs-group-title+.bt-set-row{min-height:44px;padding-top:9px}
+.bt-bs-group>.bt-set-row+.bt-set-row{border-top:.5px solid var(--bt-line)}
 .bt-bs-row .bt-model-trigger{flex:0 1 auto;min-width:0;max-width:58%}
 .bt-bs-row .bt-sel{flex:0 1 auto;min-width:0;max-width:58%}
 .bt-bs-input{flex:0 1 220px;width:0;min-width:96px;max-width:58%;height:30px;box-sizing:border-box;margin:-4px -6px -4px 0;padding:0 8px;border:.5px solid transparent;border-radius:8px;background:none;color:var(--bt-ink);font:inherit;font-size:13px;text-align:right;outline:none;transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease}
@@ -51224,23 +51528,85 @@ function AddMenu({ actions, run: run2, initialKind = null, onCancel = null, read
     )
   );
 }
-function BotConnectors({ bot, roster, actions, run: run2 }) {
+var botConnectorRows = (roster) => {
   const data = roster?.connectors;
   const list = (data?.connectors ?? []).filter((c) => c.state === "ready");
-  const mailOn = (data?.mail?.accounts ?? []).length > 0;
-  if (list.length === 0 && !mailOn) return null;
-  const rows2 = [...list, ...mailOn ? [{ id: "mail", name: t("Mailbox"), offFor: data.mail?.offFor ?? [] }] : []];
+  const accounts = data?.mail?.accounts ?? [];
+  const hint = accounts.length > 1 ? t("{count} accounts", { count: accounts.length }) : accounts[0]?.address;
+  return [...list.map((c) => ({ ...c, hint: statusText2(c) })), ...accounts.length > 0 ? [{ id: "mail", name: t("Mailbox"), offFor: data.mail?.offFor ?? [], hint }] : []];
+};
+var connectorOnCount = (bot, rows2) => rows2.filter((row) => !(row.offFor ?? []).includes(bot.id)).length;
+var connectorMount = (bot, rows2, actions, run2) => rows2.map((connector) => {
+  const off = (connector.offFor ?? []).includes(bot.id);
+  return (0, import_react37.createElement)(SwitchRow, {
+    key: connector.id,
+    label: connector.name,
+    hint: connector.hint,
+    on: !off,
+    onChange: (checked) => {
+      const next = checked ? (connector.offFor ?? []).filter((id) => id !== bot.id) : [...connector.offFor ?? [], bot.id];
+      void run2(actions.connectorSet(connector.id, { offFor: next }));
+    }
+  });
+});
+function BotConnectors({ bot, roster, actions }) {
+  const rows2 = botConnectorRows(roster);
+  if (rows2.length === 0) return null;
+  const on = connectorOnCount(bot, rows2);
   return (0, import_react37.createElement)(
     "div",
     { className: "bt-drawer-model" },
     (0, import_react37.createElement)("div", { key: "t", className: "bt-section-title" }, t("Connectors")),
-    rows2.map((connector) => {
-      const off = (connector.offFor ?? []).includes(bot.id);
-      return (0, import_react37.createElement)(SwitchRow, { key: connector.id, label: connector.name, on: !off, onChange: (checked) => {
-        const next = checked ? (connector.offFor ?? []).filter((id) => id !== bot.id) : [...connector.offFor ?? [], bot.id];
-        void run2(actions.connectorSet(connector.id, { offFor: next }));
-      } });
-    })
+    (0, import_react37.createElement)(
+      "div",
+      { className: "bt-set-row bt-bs-row" },
+      (0, import_react37.createElement)(
+        "span",
+        { className: "bt-set-copy" },
+        (0, import_react37.createElement)("span", { className: "bt-bs-label" }, t("{on} of {count} on", { on, count: rows2.length })),
+        (0, import_react37.createElement)("span", { className: "bt-set-hint" }, t("Choose which connectors {name} can use.", { name: bot.name }))
+      ),
+      (0, import_react37.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => actions.openBotConnectors(bot.id) }, t("Configure connectors"))
+    )
+  );
+}
+function ConnectorsDialog({ bot, roster, actions, leaving = false }) {
+  const [error, setError] = (0, import_react37.useState)("");
+  const dialog = (0, import_react37.useRef)(null);
+  const close = () => actions.closeBotConnectors();
+  useEscape(close, !leaving);
+  useModalFocusTrap(dialog, !leaving);
+  const run2 = (task) => Promise.resolve(task).then(() => {
+    setError("");
+    return true;
+  }, (failure) => {
+    setError(failure?.message ?? String(failure));
+    return false;
+  });
+  const rows2 = botConnectorRows(roster);
+  const on = connectorOnCount(bot, rows2);
+  return (0, import_react37.createElement)(
+    "div",
+    { className: "bt-config-layer", "data-leaving": leaving || void 0 },
+    (0, import_react37.createElement)("div", { className: "bt-scrim", onMouseDown: close }),
+    (0, import_react37.createElement)(
+      "div",
+      { ref: dialog, className: "bt-config", role: "dialog", "aria-modal": true, "aria-label": t("Connectors"), tabIndex: -1 },
+      (0, import_react37.createElement)(
+        "div",
+        { className: "bt-config-head" },
+        (0, import_react37.createElement)("h2", null, t("Connectors")),
+        (0, import_react37.createElement)("span", { className: "bt-config-status" }, t("{on} of {count} on", { on, count: rows2.length })),
+        (0, import_react37.createElement)("span", { className: "bt-config-gap" }),
+        (0, import_react37.createElement)("button", { type: "button", className: "bt-icon-btn", "aria-label": t("Close"), onClick: close }, (0, import_react37.createElement)(CloseIcon))
+      ),
+      (0, import_react37.createElement)(
+        "div",
+        { className: "bt-config-body" },
+        error ? (0, import_react37.createElement)("div", { className: "bt-note bt-danger", role: "alert" }, hostText(error)) : null,
+        rows2.length === 0 ? (0, import_react37.createElement)("div", { className: "bt-note" }, t("No connectors are connected yet.")) : connectorMount(bot, rows2, actions, run2)
+      )
+    )
   );
 }
 var literal = (text) => String(text ?? "").replace(/[\\`*_{}[\]()#+\-.!|<>~&@:]/g, "\\$&");
@@ -82557,6 +82923,48 @@ function PermissionRow({ bot, roster, actions, run: run2 }) {
     (0, import_react103.createElement)(PermissionPicker, { catalog, saved: bot.permission ?? catalog.defaultPreset, repick: bot.permission === void 0, wide: true, onPick: (permission) => run2(actions.updateBot(bot.id, { permission })) })
   );
 }
+function PartSwitchRow({ bot, roster, actions, running }) {
+  const [busy, setBusy] = (0, import_react103.useState)(false);
+  const [notice, setNotice] = (0, import_react103.useState)(null);
+  if (!actions.switchPartNow || roster.readOnly) return null;
+  const start = async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await actions.switchPartNow(bot.id);
+      if ((result?.started?.length ?? 0) > 0) {
+        setNotice({ error: false, text: t("Started a new part.") });
+      } else {
+        const reasons = new Set((result?.skipped ?? []).map((item) => item?.reason));
+        const text = reasons.has("busy") ? t("Wait for this turn to finish, then try again.") : reasons.has("switching") ? t("A part change is already under way.") : t("No conversation part could be started.");
+        setNotice({ error: true, text });
+      }
+    } catch (failure) {
+      setNotice({ error: true, text: failure?.message ?? String(failure) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (0, import_react103.createElement)(
+    "div",
+    { className: "bt-drawer-model" },
+    (0, import_react103.createElement)("div", { className: "bt-section-title" }, t("Conversation part")),
+    (0, import_react103.createElement)("button", {
+      type: "button",
+      className: "bt-send bt-soft-sm",
+      disabled: busy || running,
+      title: running ? t("Wait for this turn to finish, then try again.") : void 0,
+      onClick: () => {
+        void start();
+      }
+    }, busy ? t("Starting a new part…") : t("Start a new part")),
+    (0, import_react103.createElement)(
+      "div",
+      { className: notice?.error ? "bt-note bt-danger" : "bt-note", role: notice?.error ? "alert" : void 0 },
+      notice?.text ?? t("The current part is archived; the new one starts from the handoff package. Unavailable while replying.")
+    )
+  );
+}
 function RunStats({ bot, part, running, actions }) {
   const scope = `${bot.id}:${part ?? ""}`;
   const [read, setRead] = (0, import_react103.useState)(null);
@@ -82975,6 +83383,7 @@ function DetailsDrawer({ sessionId, startRenaming, startTab, hasStrip, roster, a
           (0, import_react103.createElement)(ModelMenu, { bot, roster, actions, run: run2, wide: true, inline: true }),
           modelOf(bot, roster) ? null : (0, import_react103.createElement)("div", { className: "bt-note" }, t("Pick a model and {name} can start.", { name: bot.name }))
         ),
+        (0, import_react103.createElement)(PartSwitchRow, { key: "part-switch", bot, roster, actions, running }),
         (0, import_react103.createElement)(PermissionRow, { key: "permission", bot, roster, actions, run: run2 }),
         (0, import_react103.createElement)(BotConnectors, { key: "connectors", bot, roster, actions, run: run2 }),
         (0, import_react103.createElement)(
@@ -84525,6 +84934,8 @@ function Overlays({ useRoster, useUi, useSessions, useSessionStatus, useActivity
   };
   const [memory, memoryLeaving] = useLinger(ui.memory && memoryOwner(ui.memory) ? ui.memory : null, DIALOG_EXIT_MS2);
   const owner = memory ? memoryOwner(memory) : null;
+  const [connectors, connectorsLeaving] = useLinger(ui.connectors && roster.byId[ui.connectors] ? ui.connectors : null, DIALOG_EXIT_MS2);
+  const [capabilities, capabilitiesLeaving] = useLinger(ui.capabilities && roster.byId[ui.capabilities] ? ui.capabilities : null, DIALOG_EXIT_MS2);
   const [menu, menuLeaving] = useLinger(ui.menu, MENU_EXIT_MS4);
   const [pageVisible, setPageVisible] = (0, import_react106.useState)(() => typeof document === "undefined" ? true : !document.hidden);
   (0, import_react106.useEffect)(() => {
@@ -84708,6 +85119,22 @@ function Overlays({ useRoster, useUi, useSessions, useSessionStatus, useActivity
       onDismiss: () => actions.closeMemory?.(),
       actions
     }, (0, import_react_dom18.createPortal)((0, import_react106.createElement)(MemoryDialog, { key: owner.id, owner, actions, leaving: memoryLeaving }), document.body)) : null,
+    connectors && roster.byId[connectors] ? (0, import_react106.createElement)(OverlayBoundary, {
+      name: "connectors",
+      active: !connectorsLeaving,
+      notify: !connectorsLeaving,
+      reset: connectors,
+      onDismiss: () => actions.closeBotConnectors?.(),
+      actions
+    }, (0, import_react_dom18.createPortal)((0, import_react106.createElement)(ConnectorsDialog, { key: connectors, bot: roster.byId[connectors], roster, actions, leaving: connectorsLeaving }), document.body)) : null,
+    capabilities && roster.byId[capabilities] ? (0, import_react106.createElement)(OverlayBoundary, {
+      name: "capabilities",
+      active: !capabilitiesLeaving,
+      notify: !capabilitiesLeaving,
+      reset: capabilities,
+      onDismiss: () => actions.closeBotCapabilities?.(),
+      actions
+    }, (0, import_react_dom18.createPortal)((0, import_react106.createElement)(CapabilitiesDialog, { key: capabilities, bot: roster.byId[capabilities], roster, actions, leaving: capabilitiesLeaving }), document.body)) : null,
     noticeOpen ? (0, import_react106.createElement)(OverlayBoundary, {
       name: "telemetry-notice",
       active: !noticeLeaving,
