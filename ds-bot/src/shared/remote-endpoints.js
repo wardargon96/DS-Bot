@@ -50,7 +50,7 @@ export const TEAM_ENDPOINTS = new Set([
   'side-close', 'side-new', 'stage-file', 'stage-image',
   'stage-upload-abort', 'stage-upload-chunk', 'stage-upload-finish', 'stage-upload-start',
   'state', 'stop-agent', 'stop-chat', 'stop-member-work',
-  'stop-room-work', 'stop-subagent', 'task-cancel', 'task-note', 'team-workspace',
+  'stop-room-work', 'stop-subagent', 'switch-part', 'task-cancel', 'task-note', 'team-workspace',
   'thinking', 'update-bot', 'update-check', 'update-install',
   'update-room', 'usage', 'usage-summary', 'view-reply',
   'xai-plan', 'xai-plan-cancel', 'xai-plan-models', 'xai-plan-sign-out',

@@ -167,9 +167,14 @@ test('#2406: npx is probed against the augmented PATH, not just the sparse launc
 
     // Without the augmented dirs the very same probe must honestly fail, proving
     // the resolution above came from the extra dirs rather than ambient machine state.
+    // The PATH is an empty folder rather than the sparse launchd one: a Linux host
+    // that installs npm from its package manager really does have /usr/bin/npx, and
+    // the contract under test is "no runner on PATH and no extra dirs", not "this box".
+    const emptyPath = join(dir, 'empty-path')
+    mkdirSync(emptyPath)
     assert.throws(() => resolveMcpPresetCommand(
       { transport: 'stdio', packageSpec: 'chrome-devtools-mcp@latest', args: [] },
-      { env: { PATH: sparsePath }, extraPathDirs: [] },
+      { env: { PATH: emptyPath }, extraPathDirs: [] },
     ), /Neither npx nor pnpm/)
   } finally {
     rmSync(dir, { recursive: true, force: true })

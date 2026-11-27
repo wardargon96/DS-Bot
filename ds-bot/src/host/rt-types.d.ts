@@ -1786,6 +1786,8 @@ export interface HostRuntime {
   suppressToolJobs: any
   /** @owner src/host/parts.js */
   switchJobs: any
+  /** @owner src/host/parts.js */
+  switchPartNow: any
   /** @owner src/host/deepseek-services.js */
   syncDeepseekTools: any
   /** @owner src/host/models.js */

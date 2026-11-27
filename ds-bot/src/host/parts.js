@@ -6767,6 +6767,36 @@ export function install(rt) {
     }
   }
 
+  // The user's own "start a new part" from the Bot's details. Only the Bot's own chat
+  // moves, never a group conversation, and a part that is replying is left alone: the
+  // turn finishes first and the button can be pressed again. A part already switching
+  // is skipped too, so a double press starts nothing twice.
+  // A fresh part for the Bot's own chat, from the details panel. Every idle own chat
+  // moves on through the host's own part switch (`recoverNewPart`), so a manual part
+  // change and a recovery part change take the same path: a clean part, no handoff.
+  async function switchPartNow(botId) {
+    const bot = rt.botOf(botId)
+    if (bot === undefined) return { started: [], skipped: [] }
+    const sessions = ownChatSessions(bot).filter(sessionId => rt.taskOwners?.get(sessionId)?.roomId === undefined)
+    const started = []
+    const skipped = []
+    for (const sessionId of sessions) {
+      try {
+        await recoverNewPart(botId, sessionId, { manual: true })
+        started.push(sessionId)
+      } catch (error) {
+        const text = String(error?.message ?? error)
+        // A busy part keeps its turn: the user waits for it to end and tries again.
+        const reason = /read-only/i.test(text) ? 'read-only'
+          : /already moving to a new part/i.test(text) ? 'switching'
+            : /Wait for the current turn/i.test(text) ? 'busy'
+              : 'unavailable'
+        skipped.push({ sessionId, reason })
+      }
+    }
+    return { started, skipped }
+  }
+
   // A Bot's new run mode reaches all its conversations at once: each part that is idle
   // moves on now, and one that is running at its next step (agent/pre-step).
   async function followEngine(botId) {
@@ -10129,11 +10159,19 @@ export function install(rt) {
     }
   }
 
-  Object.assign(rt, { clock, partsOf, partsOfTask, partsOfThread, historyEntry, partLines, noteText, earlierPage, chatPage, agentPage, taskPage, displayItems, applySteps, followFolder, followEngine, heldBack, hasHeldPartDelivery, hasHeldPartSwitchingSource, openTaskPart, forkForegroundPart, forgetSessionParts, recoverNewPart, recoverGroupNewPart, isGroupNewPartActive, waitForGroupNewPart, recoverMissingSession, restoreStepInput: restore, redriveInbox, removeInboxMessageForMove: removeMessageForMove, cancelIdleCompaction, isSwitchingPart: id => switches.has(id), isSamePartStalledSwitch, hasPendingPartSwitch, isCheckingContext: id => checking.has(id) || condensing.has(id), isCompactingPart: id => condensing.has(id), isMovingInboxMessage: id => id !== undefined && movingInboxMessages.has(id), applyBotPreset, noteDefaultPresetPending, sessionTokens: session => tokensOf(session), switchJobs: () => switches.values(), clearAutoSwitchChain, clearPartSwitchBackoff, retryStalledPartSwitches, clearToolHistoryRecovery })
+  Object.assign(rt, { clock, partsOf, partsOfTask, partsOfThread, historyEntry, partLines, noteText, earlierPage, chatPage, agentPage, taskPage, displayItems, applySteps, followFolder, followEngine, switchPartNow, heldBack, hasHeldPartDelivery, hasHeldPartSwitchingSource, openTaskPart, forkForegroundPart, forgetSessionParts, recoverNewPart, recoverGroupNewPart, isGroupNewPartActive, waitForGroupNewPart, recoverMissingSession, restoreStepInput: restore, redriveInbox, removeInboxMessageForMove: removeMessageForMove, cancelIdleCompaction, isSwitchingPart: id => switches.has(id), isSamePartStalledSwitch, hasPendingPartSwitch, isCheckingContext: id => checking.has(id) || condensing.has(id), isCompactingPart: id => condensing.has(id), isMovingInboxMessage: id => id !== undefined && movingInboxMessages.has(id), applyBotPreset, noteDefaultPresetPending, sessionTokens: session => tokensOf(session), switchJobs: () => switches.values(), clearAutoSwitchChain, clearPartSwitchBackoff, retryStalledPartSwitches, clearToolHistoryRecovery })
 }
 
 export function partsRoutes(rt) {
   return {
+    'switch-part': {
+      handler: async ({ body }) => {
+        await rt.load()
+        const bot = rt.botOf(String(body?.id ?? ''))
+        if (bot === undefined) throw Object.assign(new Error('Unknown Bot'), { code: 'bot/not-found' })
+        return rt.switchPartNow(bot.id)
+      },
+    },
     'group-new-part': {
       handler: async ({ body }) => {
         await rt.load()

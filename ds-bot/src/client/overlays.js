@@ -15,6 +15,7 @@ import { ContextMenu } from './context-menu.js'
 import { PANEL_LINGER_MS, BotPanel } from './browser-pane.js'
 import { frameLayout, FALLBACK_SIDEBAR_WIDTH } from './frame-layout.js'
 import { MemoryDialog } from './memory-panel.js'
+import { CapabilitiesDialog } from './capability-settings.js'
 import { reducedMotion, useLinger } from './motion.js'
 import { OpeningCover, openingModel } from './opening.js'
 import { OverlayBoundary } from './overlay-boundary.js'
@@ -85,6 +86,7 @@ export function Overlays({ useRoster, useUi, useSessions, useSessionStatus, useA
   }
   const [memory, memoryLeaving] = useLinger(ui.memory && memoryOwner(ui.memory) ? ui.memory : null, DIALOG_EXIT_MS)
   const owner = memory ? memoryOwner(memory) : null
+  const [capabilities, capabilitiesLeaving] = useLinger(ui.capabilities && roster.byId[ui.capabilities] ? ui.capabilities : null, DIALOG_EXIT_MS)
   const [menu, menuLeaving] = useLinger(ui.menu, MENU_EXIT_MS)
   const [pageVisible, setPageVisible] = useState(() => (typeof document === 'undefined' ? true : !document.hidden))
   useEffect(() => {
@@ -272,6 +274,11 @@ export function Overlays({ useRoster, useUi, useSessions, useSessionStatus, useA
       reset: owner.id,
       onDismiss: () => actions.closeMemory?.(), actions,
     }, createPortal(h(MemoryDialog, { key: owner.id, owner, actions, leaving: memoryLeaving }), document.body)) : null,
+    capabilities && roster.byId[capabilities] ? h(OverlayBoundary, {
+      name: 'capabilities', active: !capabilitiesLeaving, notify: !capabilitiesLeaving,
+      reset: capabilities,
+      onDismiss: () => actions.closeBotCapabilities?.(), actions,
+    }, createPortal(h(CapabilitiesDialog, { key: capabilities, bot: roster.byId[capabilities], roster, actions, leaving: capabilitiesLeaving }), document.body)) : null,
     noticeOpen ? h(OverlayBoundary, {
       name: 'telemetry-notice', active: !noticeLeaving, notify: false,
       onDismiss: () => setNoticeDismissed(true), actions,

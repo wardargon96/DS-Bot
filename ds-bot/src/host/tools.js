@@ -36,6 +36,9 @@ import { viewCardImText } from '../deep-view/im-format.js'
 import { BUILTIN_PACKS, install as installBuiltinPacks } from './builtin-packs.js'
 
 export const output = { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: String(value) }] }
+// A tool may carry `enabledFor(agent)`, resolved by the Agent at each step: a tool
+// whose switch is off stays out of the step's list instead of only failing a call.
+const toolOptions = def => (typeof def.enabledFor === 'function' ? { when: context => def.enabledFor(context?.agent) } : undefined)
 export const GROUP_REF = { type: 'string', required: true, description: 'Exact group chat name from list_bots' }
 
 function clonePlainJson(value, seen = new WeakSet()) {
@@ -2675,7 +2678,7 @@ export function install(rt) {
           if (deniedByPlugin || deniedByConnector) continue
           if (held.added?.has(def.name) === true) continue
           try {
-            const dispose = runSelfToolOp(() => agent.ctx.tools.register(def))
+            const dispose = runSelfToolOp(() => agent.ctx.tools.register(def, toolOptions(def)))
             if (typeof dispose === 'function') {
               ;(held.toolLifts ??= new Map()).set(def.name, dispose)
               held.disposers.push(dispose)
@@ -2723,7 +2726,7 @@ export function install(rt) {
         if (deniedByConnector) (held.connectorHiddenScoped ??= new Set()).add(def.name)
         if (deniedByPlugin || deniedByConnector) continue
         try {
-          const dispose = runSelfToolOp(() => agent.ctx.tools.register(def))
+          const dispose = runSelfToolOp(() => agent.ctx.tools.register(def, toolOptions(def)))
           if (typeof dispose === 'function') {
             disposers.push(dispose)
             held.toolLifts ??= new Map()
@@ -2778,7 +2781,7 @@ export function install(rt) {
         if (deniedByConnector) (held.connectorHiddenScoped ??= new Set()).add(def.name)
         if (deniedByPlugin || deniedByConnector) continue
         try {
-          const dispose = runSelfToolOp(() => held.agent.ctx.tools.register(def))
+          const dispose = runSelfToolOp(() => held.agent.ctx.tools.register(def, toolOptions(def)))
           if (typeof dispose === 'function') {
             held.disposers.push(dispose)
             ;(held.toolLifts ??= new Map()).set(def.name, dispose)
@@ -2854,7 +2857,7 @@ export function install(rt) {
             pluginScopedDenied ??= botId ? (rt.pluginDeniedRules?.(botId)?.scopedDenied ?? new Set()) : new Set()
             if (!hiddenTeam.has(def.name) && !pluginScopedDenied.has(def.name) && !held.added?.has(def.name)) {
               try {
-                const dispose = runSelfToolOp(() => agent.ctx.tools.register(def))
+                const dispose = runSelfToolOp(() => agent.ctx.tools.register(def, toolOptions(def)))
                 if (typeof dispose === 'function') {
                   held.disposers.push(dispose)
                   ;(held.toolLifts ??= new Map()).set(def.name, dispose)
@@ -2991,7 +2994,7 @@ export function install(rt) {
               hiddenTeam ??= hiddenTeamToolsFor(agent.session?.id)
               if (!hiddenTeam.has(def.name) && !held.added?.has(def.name)) {
                 try {
-                  const dispose = runSelfToolOp(() => agent.ctx.tools.register(def))
+                  const dispose = runSelfToolOp(() => agent.ctx.tools.register(def, toolOptions(def)))
                   if (typeof dispose === 'function') {
                     held.disposers.push(dispose)
                     ;(held.toolLifts ??= new Map()).set(def.name, dispose)

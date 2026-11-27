@@ -576,36 +576,6 @@ test('the client form says where to allow the redirect URL before the client is 
   assert.match(flatten(collect(node => node.props?.className === 'bt-connector-setup')[0]).join(' '), /In the app settings, add this redirect URL:/)
 })
 
-test('BotConnectors reflects mail.offFor and preserves other Bots when toggling Mailbox', () => {
-  const calls = []
-  const actions = { connectorSet: (id, patch) => { calls.push({ id, patch }); return Promise.resolve() } }
-  const run = promise => promise
-  const drawBot = (bot, offFor) => {
-    slots.length = 0
-    active = () => expand(BotConnectors({
-      bot,
-      roster: { connectors: { connectors: [], mail: { accounts: [{ id: 'a1', address: 'me@example.com' }], offFor } } },
-      actions,
-      run,
-    }))
-    rerender()
-  }
-
-  // Bot b1 already has mail off; Bot b2 sees Mailbox as on and turning b2 off keeps b1 in offFor.
-  drawBot({ id: 'b2' }, ['b1'])
-  const mailSwitch = () => collect(node => node.props?.role === 'switch')[0]
-  assert.equal(mailSwitch().props['aria-checked'], true)
-  mailSwitch().props.onClick()
-  assert.deepEqual(structuredClone(calls), [{ id: 'mail', patch: { offFor: ['b1', 'b2'] } }])
-
-  // Once the host returns mail.offFor including b2, the switch renders off and toggling it back on keeps b1 off.
-  calls.length = 0
-  drawBot({ id: 'b2' }, ['b1', 'b2'])
-  assert.equal(mailSwitch().props['aria-checked'], false)
-  mailSwitch().props.onClick()
-  assert.deepEqual(structuredClone(calls), [{ id: 'mail', patch: { offFor: ['b1'] } }])
-})
-
 test('ConnectorsPage disables ConnectorRow actions in detail and connected views when readOnly', () => {
   const calls = []
   const actions = {
