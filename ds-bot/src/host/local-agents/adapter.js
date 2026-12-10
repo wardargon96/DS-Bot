@@ -246,6 +246,23 @@ const positiveInt = value => (Number.isSafeInteger(value) && value > 0 ? value :
 const nonNegativeInt = value => (Number.isSafeInteger(value) && value >= 0 ? value : undefined)
 const nonNegativeMs = value => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined)
 
+// DSH refuses a whole catalog when one entry has an empty id, an empty name, a
+// repeated id, or a provider that is not the route it asked for (`session/model-
+// unavailable`). The intake keeps names where it can; this is the last gate before
+// DSH sees them, so one bad leaf can no longer hide every model of a route.
+const legalModelList = (route, entries) => {
+  const seen = new Set()
+  const out = []
+  for (const entry of entries ?? []) {
+    const id = entry?.id === undefined || entry?.id === null ? '' : String(entry.id)
+    if (id === '' || seen.has(id)) continue
+    const name = typeof entry?.name === 'string' && entry.name.trim() !== '' ? entry.name : id
+    seen.add(id)
+    out.push({ ...entry, provider: route, id, name })
+  }
+  return out
+}
+
 export class LocalAgentAdapter extends LlmAdapter {
   // deps: {rt, findExecutable, spawnEngine(kind,route,engine), record(sessionId),
   //        saveRecord, dropRecord, presetFor(sessionId), toolsFor(options), signInHint(route),
@@ -420,11 +437,14 @@ export class LocalAgentAdapter extends LlmAdapter {
     const supportsImage = spec.kind !== 'acp' || this.engines.get(route)?.supportsImages?.() !== false
     const inputModalities = supportsImage ? ['text', 'image'] : ['text']
     const scoped = this.workspaceModelScope.getStore()
-    if (scoped?.route === route) return (await scoped.models).map(entry => ({ ...entry, provider: route, inputModalities }))
-    const listed = [{ provider: route, id: 'default', name: 'CLI default' }, ...(this.modelCache.get(route) ?? [])]
-    const used = (this.deps.usedModels?.(route) ?? []).filter(id => !listed.some(model => model.id === id))
-    return [...listed, ...used.map(id => ({ provider: route, id, name: id }))]
-      .map(entry => ({ ...entry, inputModalities }))
+    const entries = scoped?.route === route
+      ? await scoped.models
+      : (() => {
+          const listed = [{ provider: route, id: 'default', name: 'CLI default' }, ...(this.modelCache.get(route) ?? [])]
+          const used = (this.deps.usedModels?.(route) ?? []).filter(id => !listed.some(model => model.id === id))
+          return [...listed, ...used.map(id => ({ provider: route, id, name: id }))]
+        })()
+    return legalModelList(route, entries).map(entry => ({ ...entry, inputModalities }))
   }
 
   modelEpochOf(route) {
