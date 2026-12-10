@@ -2674,7 +2674,7 @@ export class AcpEngine {
     if (model?.currentValue === undefined) return modelThoughtOptions
     const deadline = Date.now() + MODEL_EFFORT_PROBE_BUDGET_MS
     modelThoughtOptions.set(model.currentValue, configOptionsOf(reply.configOptions, 'thought_level')?.options ?? [])
-    for (const entry of model.options ?? []) {
+    for (const entry of flattenSelectOptions(model.options)) {
       const value = entry.value ?? entry.id
       if (typeof value !== 'string' || modelThoughtOptions.has(value)) continue
       if (target !== undefined && value !== target) continue
@@ -2719,7 +2719,7 @@ export class AcpEngine {
     if (hasModelSpecificEffortEvidence(reply, thought)) return reply
     const candidates = []
     const seen = new Set()
-    for (const entry of modelOption?.options ?? []) {
+    for (const entry of flattenSelectOptions(modelOption?.options)) {
       const id = optionValueOf(entry)
       if (id === '' || seen.has(id)) continue
       seen.add(id)
@@ -3058,7 +3058,7 @@ function hasModelSpecificEffortEvidence(reply, thought) {
   // The exact predicate modelsFromProbe parses on: variants count as evidence
   // when the model config itself lists their base. A looser read would skip the
   // walk for variant families the config does not even offer (OpenCode).
-  const configBases = (configOptionsOf(reply?.configOptions ?? [], 'model')?.options ?? []).map(entry => optionValueOf(entry))
+  const configBases = flattenSelectOptions(configOptionsOf(reply?.configOptions ?? [], 'model')?.options).map(entry => optionValueOf(entry))
   return configBases.some(base => groups.has(base))
 }
 
@@ -3074,7 +3074,7 @@ function liveEvidenceSuppressed(availableModels, configOptions, { modelId }, cat
   const groups = variantGroupsOf(entries, effortVocabulary(thought))
   if (groups.has(modelId)) return true
   const modelOption = configOptionsOf(configOptions ?? [], 'model') ?? configOptionsOf(catalogConfigOptions ?? [], 'model')
-  const configBases = (modelOption?.options ?? []).map(entry => optionValueOf(entry))
+  const configBases = flattenSelectOptions(modelOption?.options).map(entry => optionValueOf(entry))
   return configBases.some(base => groups.has(base))
 }
 
@@ -3113,7 +3113,7 @@ function liveModelEffortEvidence(configOptions, contextModel) {
   const modelId = scalarValueOf(model?.currentValue ?? contextId).trim()
   const efforts = effortEvidenceOf(thought?.options ?? [])
   if (modelId === '' || efforts.length === 0) return undefined
-  const own = (model?.options ?? []).find(entry => optionValueOf(entry) === modelId)
+  const own = flattenSelectOptions(model?.options).find(entry => optionValueOf(entry) === modelId)
   return { modelId, name: optionNameOf(own ?? contextName ?? modelId), efforts }
 }
 
@@ -3231,7 +3231,7 @@ export function modelsFromProbe(probe, { modelScopedThoughtLevels, modelThoughtO
   const available = probe?.models?.availableModels ?? []
   const thought = configOptionsOf(probe?.configOptions ?? [], 'thought_level')
   const thoughtOptions = normalizeThoughtOptions(thought?.options)
-  const configBases = (option?.options ?? []).map(entry => ({ id: String(entry.id ?? entry.value ?? entry.name), name: String(entry.name ?? entry.id ?? entry.value) }))
+  const configBases = flattenSelectOptions(option?.options).map(entry => ({ id: String(entry.id ?? entry.value ?? entry.name), name: String(entry.name ?? entry.id ?? entry.value) }))
   if (modelScopedThoughtLevels && option !== undefined) {
     return configBases.map((model) => {
       const options = modelThoughtOptions?.get(model.id)
@@ -3445,6 +3445,11 @@ const isAnonymousMcpPlaceholder = (call) => {
 }
 const configOptionKey = option => option?.category ?? option?.id
 const configOptionsOf = (options, category) => options.find(option => configOptionKey(option) === category)
+// A model select may answer as groups of leaves: a group carries its own `options`
+// and is a heading, not a model (#3597). Only leaves are models, at any depth; a
+// group id read as a leaf would become a bogus model with no thinking levels.
+const flattenSelectOptions = (options) => (options ?? []).flatMap(entry =>
+  (Array.isArray(entry?.options) && entry.options.length > 0 ? flattenSelectOptions(entry.options) : [entry]))
 const currentModelOf = (options) => {
   if (!Array.isArray(options)) return undefined
   const value = configOptionsOf(options, 'model')?.currentValue
@@ -3462,7 +3467,7 @@ function contextModelOf(configOptions, sessionConfig) {
   const sessionModel = configOptionsOf(Array.isArray(sessionConfig) ? sessionConfig : [], 'model')
   const id = scalarValueOf(sessionModel?.currentValue).trim()
   if (id === '') return undefined
-  const own = (sessionModel?.options ?? []).find(entry => optionValueOf(entry) === id)
+  const own = flattenSelectOptions(sessionModel?.options).find(entry => optionValueOf(entry) === id)
   return { id, name: optionNameOf(own ?? id) }
 }
 
